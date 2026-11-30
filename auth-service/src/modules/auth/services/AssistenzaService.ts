@@ -389,10 +389,14 @@ export class AssistenzaService {
   // ELENCO (pro-frontend)
   // ===========================================================================
 
-  async elenco(filtro: { aperte?: boolean; limit?: number }): Promise<AssistenzaView[]> {
+  /** tenantId: solo le sessioni in quel tenant (scheda del tenant, ADR117 fase 6) */
+  async elenco(filtro: { aperte?: boolean; limit?: number; tenantId?: number }): Promise<AssistenzaView[]> {
     await this.chiudiScadute();
+    const where: Record<string, unknown> = {};
+    if (filtro.aperte) where.endedAt = null;
+    if (filtro.tenantId) where.tenantId = filtro.tenantId;
     const righe = await this.assistedSessionModel.findAll({
-      where: filtro.aperte ? { endedAt: null } : {},
+      where,
       include: this.include(),
       order: [['startedAt', 'DESC']],
       limit: filtro.limit ?? 64,

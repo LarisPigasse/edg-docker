@@ -4,7 +4,7 @@
 // =============================================================================
 //   POST   /scambio   pubblica: il codice monouso e' la credenziale
 //   POST   /fine      token assistito: esce dalla sessione
-//   GET    /          personale EDG con 'sistema.assistenza': elenco
+//   GET    /          personale EDG con 'sistema.assistenza': elenco (?aperte, ?limit, ?tenantId)
 //   GET    /account   personale EDG con 'sistema.assistenza': account del tenant
 //                      fra cui scegliere per l'Assistenza (AA4)
 //   POST   /          personale EDG con 'sistema.assistenza': apre e dà il codice

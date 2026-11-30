@@ -12,6 +12,13 @@
 
 ### Punto di ripartenza (2026-11-30) — leggere per primo
 
+#### Stato al 2026-11-30, sera (gestione della piattaforma, fase 6 — ADR124)
+- **Fase 6 FATTA e verificata, da committare** (fasi 4-5 già committate). auth-service ricostruito; nessuna migrazione.
+- **Scheda del tenant** `/sistema/tenant/:id` (nome cliccabile o voce Scheda): intestazione con stato, tipo, cliente, settore, lingua, chi lo segue; "Vedi come il cliente", menu ⋮ (Modifica, Moduli, segno demo per root). Riquadri in `components/tenant/scheda/`: Moduli, Uso (32 giorni), Demo, Account, Accessi assistiti (ultimi 8). Menu della riga ridotto a Scheda, Moduli, Accesso assistito, Modifica, Elimina.
+- auth-service: `GET /auth/assistenza?tenantId=`; `prove/dati/prove-6a.js` 12/12 sui due gateway. Account legge `?tenantId=`.
+- `Riquadro` ora in `@edg/ui` (layout/riquadro); `app-frontend/.../vigilo/components/Riquadro.tsx` lo riesporta.
+- **Prossimo: fase 7** libreria in sola lettura in pro-frontend (ADR117). Proporla prima di implementare.
+
 #### Stato al 2026-11-30 (gestione della piattaforma, fase 5 — ADR123)
 - **Fase 5 FATTA e verificata; fasi 4 e 5 da committare** (messaggi proposti in chat). vigilo-service ricostruito; nessuna migrazione nuova.
 - **5a** mezzi a km o a ore con la stagione: `uso: { unita, iniziale, mensile, stagione? }` nella definizione, `curvaUso`/`quandoUso` in `calendario.ts`, rifornimenti che seguono l'uso (l/100 km o l/h), scadenze a soglia sul contatore della loro unità.

@@ -35,6 +35,8 @@ export const assistenzaSchemas = {
   elenco: Joi.object({
     aperte: Joi.boolean().default(false),
     limit: Joi.number().integer().min(1).max(256).default(64),
+    /** Solo le sessioni in questo tenant (scheda del tenant) */
+    tenantId: Joi.number().integer().positive(),
   }),
 
   /** AA5: quanti accessi mostrare al cliente */

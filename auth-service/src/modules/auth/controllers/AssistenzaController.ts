@@ -53,8 +53,8 @@ export class AssistenzaController {
   });
 
   elenco: Handler = this.handle('auth.assistenza_elenco', async (req, res) => {
-    const { aperte, limit } = req.query as unknown as { aperte?: boolean; limit?: number };
-    successResponse(res, await this.service.elenco({ aperte, limit }));
+    const { aperte, limit, tenantId } = req.query as unknown as { aperte?: boolean; limit?: number; tenantId?: number };
+    successResponse(res, await this.service.elenco({ aperte, limit, tenantId: tenantId ? Number(tenantId) : undefined }));
   });
 
   /** AA5: gli accessi dell'assistenza EDG nel tenant di chi chiede (amministratore del cliente) */

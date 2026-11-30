@@ -168,7 +168,7 @@
     },
     "pro-frontend (gestione moduli e Vigilo, ADR117)": {
       "status": "in-progress",
-      "notes": "Fasi 1-5 fatte e provate (ADR123: demo dei 4 settori, mezzi a ore con stagione, riga \"dalla demo\"). Fasi 4-5 da committare. Prossime: fase 6 scheda del tenant, fase 7 libreria.",
+      "notes": "Fasi 1-6 fatte e provate (ADR124: scheda del tenant /sistema/tenant/:id, menu alleggerito, Riquadro in @edg/ui). Fase 6 da committare. Prossima: fase 7 libreria in sola lettura.",
       "lastUpdated": "2026-11-30"
     }
   }

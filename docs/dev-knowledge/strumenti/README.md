@@ -22,7 +22,8 @@ All'inizio di una nuova conversazione: `cp docs/dev-knowledge/strumenti/w.py ~/w
     `prove-3a.js` (riepilogo, "solo i dati", "tutto", permessi; solo sul tenant finto 2147480001, che lascia vuoto),
     `prepara-3b.js` (crea o riprende il tenant vero "Prova dati EDG" con Vigilo avviato, 2 soggetti e un PDF, per provare a video
     la finestra Moduli; alla fine eliminarlo da SISTEMA › Tenant)
-    `prove-4a.js` (fase 4a: segno "tenant demo", solo root, sui due gateway; lascia il Tenant Demo Edg segnato come demo)
+    `prove-4a.js` (fase 4a: segno "tenant demo", solo root, sui due gateway; lascia il Tenant Demo Edg segnato come demo),
+    `prove-6a.js` (fase 6a: accessi assistiti filtrati per tenant, sui due gateway, solo letture)
   - `aa4/codice.js` codice d'ingresso di un'assistenza di prova (`node /tmp/codice.js 9`), `aa4/prove.js`, `aa5/prove.js`
   - `b9c`, `f0`, `f1`, `csv` prove dei rispettivi blocchi
   - `b10b/simula.js` e `ripristina.js` simulano/ripristinano un aggiornamento della libreria
