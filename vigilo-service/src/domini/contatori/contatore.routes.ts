@@ -35,7 +35,7 @@ const presentaLettura = (l: Lettura, ctx: Contesto) => ({
 });
 
 const nuovoContatore = Joi.object({ unita: Joi.string().valid('km', 'ore').required(), nome: Joi.string().trim().max(64).allow('') });
-const nuovaLettura = Joi.object({
+export const nuovaLettura = Joi.object({
   valore: Joi.number().integer().min(0).max(1 << 30).required(),
   lettoIl: giorno,
   note: Joi.string().trim().max(256).allow('', null),

@@ -15,6 +15,28 @@ import { AVVISI_INIZIALI, type RegoleAnalisi, type RegoleAvvisi, type RegoleInte
 
 export { AVVISI_INIZIALI, type RegoleAvvisi };
 
+/** Come è stata creata la demo di un tenant demo (ADR117 fase 4) */
+export interface CreazioneDemo {
+  /** Chiave del settore (es. 'trasporto') e nome */
+  settore: string;
+  nome: string;
+  /** Quando è stata creata (ISO) e da chi */
+  creataIl: string;
+  creataDa: number | null;
+  /** Mesi di storia e primo giorno della storia */
+  mesi: number;
+  inizio: Giorno;
+  conteggi: Record<string, number>;
+  durataMs: number;
+}
+
+/** La demo del tenant: com'è stata creata e le email riaccese a mano (ADR117 fase 4) */
+export interface DemoDelTenant {
+  creata: CreazioneDemo | null;
+  /** Fino a quando le email degli avvisi sono riaccese a mano (ISO); null = solo nell'app */
+  emailFino: string | null;
+}
+
 export interface ModelloApplicato {
   chiave: string;
   versione: number;
@@ -46,6 +68,8 @@ export class ImpostazioniTenant extends Model<InferAttributes<ImpostazioniTenant
   declare stima: CreationOptional<Partial<RegoleStima>>;
   /** Le soglie dei segnali dell'Analisi (2026-11-23) */
   declare analisi: CreationOptional<Partial<RegoleAnalisi>>;
+  /** La demo creata qui (tenant demo, ADR117 fase 4); null = nessuna */
+  declare demo: CreationOptional<DemoDelTenant | null>;
   declare createdAt: CreationOptional<Date>;
   declare updatedAt: CreationOptional<Date>;
   declare creatoDa: CreationOptional<number | null>;
@@ -63,6 +87,7 @@ ImpostazioniTenant.init(
     interventi: json(false, {}),
     stima: json(false, {}),
     analisi: json(false, {}),
+    demo: json(true, null),
     createdAt: istante(false),
     updatedAt: istante(false),
     ...AUDIT,

@@ -9,7 +9,7 @@
 // stesso nome (F1).
 // =============================================================================
 import Joi from 'joi';
-import { col, fn, literal, Op, where as condizione, type Order, type WhereOptions } from 'sequelize';
+import { literal, Op, type Order, type WhereOptions } from 'sequelize';
 import { Router, Request, Response } from 'express';
 import { contestoDi } from '../../core/contesto';
 import { consultato } from '../../core/services/consultazioni';
@@ -19,10 +19,11 @@ import { validateBody, validateParams, validateQuery } from '../../core/middlewa
 import { snapshot } from '../../core/services/logger';
 import { traccia } from '../../core/services/traccia';
 import { ConflictError } from '../../core/utils/errors';
+import { creaFornitore, nomeLibero, pulisci } from './fornitore.service';
 import { comeTesto, paginaDa, rispondiLista, schemaLista } from '../../core/utils/lista';
 import { createdResponse, noContentResponse, successResponse } from '../../core/utils/response';
 import { Fornitore, Registrazione, Rifornimento, TipoFornitore } from '../modelli';
-import { erroreDoppione, filtroAttivo, STATI_FORNITORI, type StatoFornitori } from './fornitori';
+import { filtroAttivo, STATI_FORNITORI, type StatoFornitori } from './fornitori';
 import { tipoAssegnabile } from './tipi.service';
 import { paramUuid } from '../schemi';
 
@@ -76,7 +77,7 @@ const campi = {
   note: testo(4096),
   attivo: Joi.boolean(),
 };
-const crea = Joi.object({ ...campi, nome: campi.nome.required(), tipo: campi.tipo.required() });
+export const crea = Joi.object({ ...campi, nome: campi.nome.required(), tipo: campi.tipo.required() });
 const modifica = Joi.object(campi).min(1);
 const lista = schemaLista(['nome', 'tipo'], 'nome', {
   stato: Joi.string().valid(...STATI_FORNITORI),
@@ -86,23 +87,6 @@ const lista = schemaLista(['nome', 'tipo'], 'nome', {
 /** Per tipo: per il nome del tipo, poi per nome */
 const ordine = (campo: string, verso: 'ASC' | 'DESC'): Order =>
   campo === 'tipo' ? [[{ model: TipoFornitore, as: 'tipo' }, 'nome', verso], ['nome', 'ASC']] : [[campo, verso], ['nome', 'ASC']];
-/** Nessun altro fornitore del tenant con lo stesso nome (maiuscole e spazi non contano), nemmeno disattivato */
-async function nomeLibero(idTenant: number, nome: string, escludi?: number) {
-  const esistente = await Fornitore.findOne({
-    where: {
-      idTenant,
-      ...(escludi ? { idFornitore: { [Op.ne]: escludi } } : {}),
-      [Op.and]: [condizione(fn('lower', col('nome')), fn('lower', nome.trim()))],
-    } as WhereOptions<Fornitore>,
-    attributes: ['nome', 'attivo'],
-  });
-  const errore = erroreDoppione(esistente);
-  if (errore) throw new ConflictError(errore);
-}
-
-/** '' diventa null: nel database solo valori veri */
-const pulisci = (b: Record<string, unknown>) => Object.fromEntries(Object.entries(b).map(([k, v]) => [k, v === '' ? null : v]));
-
 export const fornitoriRoutes = Router();
 
 fornitoriRoutes.get('/fornitori', richiedi('read'), validateQuery(lista), async (req: Request, res: Response) => {
@@ -135,12 +119,7 @@ fornitoriRoutes.get('/fornitori/:id', richiedi('read'), validateParams(paramUuid
 
 fornitoriRoutes.post('/fornitori', richiedi('write'), validateBody(crea), async (req: Request, res: Response) => {
   const ctx = contestoDi(req);
-  const { tipo, ...dati } = pulisci(req.body);
-  await nomeLibero(ctx.idTenant, String(dati.nome));
-  const t = await tipoAssegnabile(String(tipo));
-  const f = await Fornitore.create({ ...dati, idTipo: t.idTipo, idTenant: ctx.idTenant } as never);
-  await f.reload();
-  traccia(ctx, 'vigilo.fornitore.creato', `Fornitore creato: ${f.nome}`, null, f);
+  const f = await creaFornitore(ctx, req.body);
   createdResponse(res, presenta(await rileggi(ctx.idTenant, f.uuidFornitore)), 'Fornitore creato');
 });
 

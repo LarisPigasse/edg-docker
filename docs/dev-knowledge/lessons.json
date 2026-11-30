@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-11-25",
+  "lastUpdated": "2026-11-30",
   "lessons": [
     {
       "id": "L001",
@@ -702,6 +702,33 @@
       "title": "Middleware \"non bloccante\": leggere req prima di next(), l'inoltro lo riscrive",
       "problem": "registroUso chiamava next() e poi leggeva req.path per escludere i percorsi nonUso. Per le rotte stream next() arriva in modo sincrono a streamTo, che riscrive req.url verso l'upstream (/api/vigilo/...): l'esclusione di /piattaforma non scattava mai. La prova isolata non lo vedeva perché il next fittizio non mutava req.",
       "solution": "Nei middleware che chiamano subito next() per non rallentare, calcolare PRIMA di next() tutto ciò che dipende dalla richiesta (percorso, utente, intestazioni) e usare dopo solo valori catturati. Nei test, il next fittizio deve riscrivere req.url come fa l'inoltro vero."
+    },
+    {
+      "id": "L079",
+      "date": "2026-11-26",
+      "category": "vigilo-demo",
+      "severity": "medium",
+      "title": "Dati ripetibili: un seme per voce, mai una sequenza che dipende dall'ordine del DB",
+      "problem": "Il generatore della demo usava un'unica sequenza casuale per tutte le storie delle scadenze; l'ordine in cui Postgres restituisce le scadenze create in blocco non è garantito, quindi due giri identici davano importi diversi (impronta diversa).",
+      "solution": "Ogni voce (soggetto|controllo, guasto) ha il suo generatore con seme derivato dal nome (semeDi, FNV-1a): i numeri non dipendono dall'ordine delle righe. La prova dal vivo confronta l'impronta di due giri (prove/demo/prove-4b.js)."
+    },
+    {
+      "id": "L080",
+      "date": "2026-11-30",
+      "category": "test-dati-demo",
+      "severity": "medium",
+      "title": "Stagione nei test: confrontare punta e calma di ogni mezzo, non estate e inverno",
+      "problem": "La prima prova della stagione confrontava i litri estivi (maggio-settembre) con quelli invernali, sommati su tutti i mezzi a ore. Vale per l'agricoltura ma fallisce per la logistica (punta da ottobre a dicembre). Inoltre mezzi senza rifornimenti (carrelli elettrici) davano 0 > 0, cioè falso.",
+      "solution": "Per ogni mezzo con stagione e profilo di rifornimento: mesi di punta = peso massimo, mesi di calma = peso minimo, poi litri al mese nella punta > 2 × litri al mese nella calma. Le attese escono dalla definizione, non da mesi fissi."
+    },
+    {
+      "id": "L081",
+      "date": "2026-11-30",
+      "category": "tooling-bridge",
+      "severity": "low",
+      "title": "File temporanei fuori dai repository: nelle cartelle collegate non si cancella",
+      "problem": "Una tsconfig di verifica e uno script di lettura della libreria creati dentro edg-system ed edg-docker non si potevano togliere: rm risponde \"Operation not permitted\" finché l'utente non concede la cancellazione.",
+      "solution": "Creare i file temporanei in $HOME, fuori da mnt/. La tsconfig di verifica con percorsi assoluti (extends, baseUrl, paths, include e types [\"<radice>/node_modules/vite/client\"]) funziona da lì. Gli script ts-node che importano i sorgenti devono invece stare nel progetto: usarli solo se la cancellazione è già concessa."
     }
   ]
 }

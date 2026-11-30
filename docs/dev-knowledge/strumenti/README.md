@@ -22,10 +22,18 @@ All'inizio di una nuova conversazione: `cp docs/dev-knowledge/strumenti/w.py ~/w
     `prove-3a.js` (riepilogo, "solo i dati", "tutto", permessi; solo sul tenant finto 2147480001, che lascia vuoto),
     `prepara-3b.js` (crea o riprende il tenant vero "Prova dati EDG" con Vigilo avviato, 2 soggetti e un PDF, per provare a video
     la finestra Moduli; alla fine eliminarlo da SISTEMA › Tenant)
+    `prove-4a.js` (fase 4a: segno "tenant demo", solo root, sui due gateway; lascia il Tenant Demo Edg segnato come demo)
   - `aa4/codice.js` codice d'ingresso di un'assistenza di prova (`node /tmp/codice.js 9`), `aa4/prove.js`, `aa5/prove.js`
   - `b9c`, `f0`, `f1`, `csv` prove dei rispettivi blocchi
   - `b10b/simula.js` e `ripristina.js` simulano/ripristinano un aggiornamento della libreria
-  - `demo/` dati demo del Tenant Demo (tenant 2): `demo.js`, `guasti.js`, `snapshot.js`, `verifica.js`
+  - `demo/` dati demo del Tenant Demo (tenant 2): `demo.js`, `guasti.js`, `snapshot.js`, `verifica.js` (costruita a mano, superata dal generatore
+    della fase 4); `prove-4b.js` (fase 4b, nel container **vigilo-service**: il generatore su un tenant FINTO 2147480002, due giri con la
+    stessa impronta, conteggi, stati alla fine, durata; lo lascia vuoto); `prove-4c.js` (fase 4c, nel container auth-service, in
+    sottofondo: il comando della demo sul Tenant Demo VERO, rifiuti, fasi fino a "fatta", addetto collegato, email riaccese e rispente;
+    prima fare lo snapshot del tenant 2); `prove-5.js <settore>` (fase 5, nel container **vigilo-service**: come il 4b per QUALSIASI
+    settore — trasporto, agricoltura, edilizia, logistica — con le attese ricavate dalla definizione: conteggi, fermi, contatori per unità,
+    letture crescenti, stagione su punta e calma di ogni mezzo; supera `prove-4b.js`). Trasferimento: gzip+base64 in pezzi da ~1600
+    caratteri con il loro md5 (`echo PEZZO > /tmp/p5.0N; md5sum`), poi `cat … | base64 -d | gunzip`; lanciarlo con `nohup … &`
   - `costo/demo.js` costo di possesso sui mezzi, `costo/prove.js` (tappa 1, ADR108)
   - `rifornimenti/demo.js` (`MODO=piano|scrivi`, 742 rifornimenti già caricati: non rilanciare con scrivi),
     `rifornimenti/prove.js` (tappa 2, ADR109; si ripulisce da solo)

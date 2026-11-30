@@ -1,17 +1,25 @@
 // src/modules/auth/routes/tenant.routes.ts
-import { Router } from 'express';
+import { Router, Request, Response } from 'express';
 import { authenticate } from '../middleware/authMiddleware';
 import { requirePermission, requireRoot } from '../middleware/permissionMiddleware';
 import { requireSystemTenant } from '../middleware/tenantMiddleware';
 import { validateBody, validateParams, commonSchemas } from '../middleware/validate';
 import { createCrudHandlers } from '../utils/crudFactory';
 import { tenantSchemas } from '../schemas/tenantSchemas';
+import { conflict, errorResponse, notFound, successResponse } from '../utils/response';
+import { logger, snapshot } from '../../../services/logger';
+import { requestActor } from '../../../services/requestActor';
 
 /**
  * Router di gestione Tenant (menu "SISTEMA" su pro-frontend).
  *
  * ADR047: lettura, creazione, modifica e attiva/disattiva con il permesso
  * 'sistema.tenant' (admin e root); l'eliminazione resta solo a root.
+ *
+ * ADR117 fase 4: PATCH /:id/demo { isDemo } mette o toglie il segno "tenant
+ * demo", solo root (sui tenant demo root ricrea i dati dei moduli). Mai sul
+ * tenant di sistema; segnare richiede un tenant attivo. Creazione e modifica
+ * non lo accettano (lo schema lo toglie).
  *
  * NOTA: il modello viene passato al factory, non importato — stesso pattern
  * di createAccountRouter. Vedi app.ts per l'uso.
@@ -49,6 +57,47 @@ export const createTenantRouter = (Tenant: any): Router => {
   );
   router.patch('/:id/toggle', canManageTenants, validateParams(commonSchemas.intParam), h.toggleActive);
   router.delete('/:id', requireRoot(), validateParams(commonSchemas.intParam), h.remove);
+
+  router.patch(
+    '/:id/demo',
+    requireRoot(),
+    validateParams(commonSchemas.intParam),
+    validateBody(tenantSchemas.demo),
+    async (req: Request, res: Response): Promise<void> => {
+      const id = req.params.id;
+      const isDemo = req.body.isDemo === true;
+      try {
+        const tenant = await Tenant.findByPk(id);
+        if (!tenant) {
+          notFound(res, 'Tenant');
+          return;
+        }
+        const rifiuto = isDemo && tenant.isSystem
+          ? 'Il tenant di sistema non può essere un tenant demo'
+          : isDemo && !tenant.isActive
+            ? 'Il tenant è disattivato: riattivalo prima di segnarlo come demo'
+            : null;
+        if (rifiuto) {
+          logger.auditFailure('tenant.demo', `Tenant #${id}: ${rifiuto}`, requestActor(req), { id }, 'DATA');
+          conflict(res, rifiuto);
+          return;
+        }
+        if (tenant.isDemo === isDemo) {
+          successResponse(res, tenant, isDemo ? 'Il tenant è già demo' : 'Il tenant non è demo');
+          return;
+        }
+        const precedente = snapshot(tenant);
+        await tenant.update({ isDemo });
+        const messaggio = `Tenant #${id} "${tenant.name}" ${isDemo ? 'segnato come demo' : 'non più demo'}`;
+        const actor = requestActor(req);
+        if (actor) logger.auditChange('tenant.demo', messaggio, actor, { precedente, nuovo: snapshot(tenant) }, { id }, 'DATA');
+        successResponse(res, tenant, isDemo ? 'Tenant segnato come demo' : 'Segno demo tolto');
+      } catch (err) {
+        logger.error('tenant.demo', `Errore sul segno demo del tenant #${id}`, { id, error: String(err) }, 'DATA', requestActor(req));
+        errorResponse(res, 500, 'Errore durante il cambio del segno demo');
+      }
+    }
+  );
 
   return router;
 };

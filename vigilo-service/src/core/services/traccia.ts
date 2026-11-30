@@ -9,5 +9,6 @@ import { logger, snapshot } from './logger';
  * eliminazione (solo prima). `azione` come 'vigilo.controllo.modificato'.
  */
 export function traccia(ctx: Contesto, azione: string, messaggio: string, prima: unknown, dopo: unknown, meta: Record<string, unknown> = {}): void {
+  if (ctx.silenzioso) return; // es. la creazione della demo: un solo evento riassuntivo
   logger.auditChange(azione, messaggio, ctx.utente, { precedente: snapshot(prima), nuovo: snapshot(dopo) }, { tenantId: ctx.idTenant, ...meta });
 }

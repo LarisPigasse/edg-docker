@@ -68,7 +68,7 @@ describe('eliminazioni in corso', () => {
       seconda = await conTenantInEliminazione(7, async () => 'no').catch(e => (e as Error).message);
     });
     expect(durante).toBe(true);
-    expect(seconda).toBe('Eliminazione già in corso per questo tenant');
+    expect(seconda).toMatch(/già un lavoro in corso/);
     expect(eInEliminazione(7)).toBe(false);
     await expect(conTenantInEliminazione(8, async () => Promise.reject(new Error('db')))).rejects.toThrow('db');
     expect(eInEliminazione(8)).toBe(false);

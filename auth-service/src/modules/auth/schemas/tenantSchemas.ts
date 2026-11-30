@@ -25,6 +25,7 @@ export const tenantSchemas = {
     defaultLocale: Joi.string().max(5).label('Lingua di default').default('it'),
     isActive: Joi.boolean().label('Stato attivo').default(true),
     // isSystem NON è esposto: un tenant creato via API non è mai di sistema.
+    // isDemo nemmeno: lo mette solo root con PATCH /:id/demo (ADR117 fase 4).
   }),
 
   update: Joi.object({
@@ -36,5 +37,11 @@ export const tenantSchemas = {
     defaultLocale: Joi.string().max(5).label('Lingua di default'),
     isActive: Joi.boolean().label('Stato attivo'),
     // isSystem resta immutabile anche in update: mai accettato dal client.
+    // isDemo idem (stripUnknown lo toglie): solo PATCH /:id/demo, solo root.
   }).min(1),
+
+  /** PATCH /:id/demo — segno "tenant demo" (solo root, ADR117 fase 4) */
+  demo: Joi.object({
+    isDemo: Joi.boolean().required().label('Tenant demo'),
+  }),
 };

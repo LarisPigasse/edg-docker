@@ -28,6 +28,7 @@ import { chiaveRecapito } from './recapiti';
 import { recapitiDi } from './recapiti.service';
 import { GRUPPI, gruppoDi, quante, riepilogoDovuto, settimanaleDovuto } from './riepilogo';
 import { TIPO_LIBRERIA } from '../aggiornamenti/avvisoLibreria';
+import { MOTIVO_EMAIL_SPENTE, emailSpente } from '../demo/email';
 
 export interface EsitoRiepiloghi {
   /** Tenant il cui riepilogo era dovuto */
@@ -82,6 +83,12 @@ async function riepilogoTenant(t: ImpostazioniTenant, oggi: string, nomeTenant: 
   const idTenant = t.idTenant;
   const settimanale = settimanaleDovuto(oggi, t.ultimoRiepilogoIl ?? null);
   const coda = await inCoda(idTenant);
+  // tenant demo con le email spente: gli avvisi restano nell'app (ADR117 fase 4)
+  if (await emailSpente(idTenant)) {
+    if (coda.length) await Consegna.update({ stato: 'risolto', errore: MOTIVO_EMAIL_SPENTE }, { where: { idConsegna: coda.map(c => c.idConsegna) }, validate: false });
+    await t.update({ ultimoRiepilogoIl: oggi });
+    return;
+  }
   const preferenze = await preferenzeDi(coda);
 
   const daMandare: Consegna[] = [];

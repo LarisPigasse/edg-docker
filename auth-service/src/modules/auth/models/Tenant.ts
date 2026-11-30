@@ -41,6 +41,13 @@ export const createTenantModel = (sequelize: Sequelize) => {
         field: 'isSystem',
         comment: 'Tenant di sistema (EDG stesso) - non modificabile/eliminabile',
       },
+      isDemo: {
+        type: DataTypes.BOOLEAN,
+        allowNull: false,
+        defaultValue: false,
+        field: 'isDemo',
+        comment: 'Tenant demo: root puo ricrearne i dati dei moduli (ADR117 fase 4); mai il tenant di sistema',
+      },
       isActive: {
         type: DataTypes.BOOLEAN,
         allowNull: false,
@@ -76,6 +83,7 @@ export const createTenantModel = (sequelize: Sequelize) => {
           name: 'unique_tenant_cliente',
         },
         { fields: ['isSystem'], name: 'idx_tenant_is_system' },
+        { fields: ['isDemo'], name: 'idx_tenant_is_demo' },
         { fields: ['isActive'], name: 'idx_tenant_is_active' },
       ],
     }

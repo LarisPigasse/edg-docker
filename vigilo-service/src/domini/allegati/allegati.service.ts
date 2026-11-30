@@ -22,7 +22,7 @@
 // =============================================================================
 import { randomUUID } from 'crypto';
 import fs from 'fs';
-import { mkdir, rename, rm } from 'fs/promises';
+import { mkdir, rename, rm, writeFile } from 'fs/promises';
 import path from 'path';
 import busboy from 'busboy';
 import type { Request } from 'express';
@@ -316,6 +316,46 @@ export async function caricaAllegato(ctx: Contesto, req: Request): Promise<VoceA
     throw err;
   } finally {
     if (arrivo.file) await rm(arrivo.file.tmp, { force: true });
+  }
+}
+
+/**
+ * Salva un documento già in memoria (es. i PDF di prova della demo, ADR117
+ * fase 4): stesse regole del caricamento (tipo dalla firma, limiti), senza
+ * passare da una richiesta HTTP.
+ */
+export async function salvaAllegato(
+  ctx: Contesto,
+  d: { entita: EntitaAllegato; uuid: string; nome: string; contenuto: Buffer; descrizione?: string | null }
+): Promise<VoceAllegato> {
+  const tipo = tipoDaFirma(d.contenuto.subarray(0, 16));
+  if (!tipo) throw new ValidationError('Si possono salvare solo PDF e immagini (JPEG, PNG, WEBP, HEIC)');
+  if (!d.contenuto.length) throw new ValidationError('Il file è vuoto');
+  if (d.contenuto.length > byteMassimi(PARAMETRI.allegatoMb)) throw new ValidationError(`Il file supera ${PARAMETRI.allegatoMb} MB`);
+  const idEntita = await idEntitaDi(ctx, d.entita, d.uuid);
+  if ((await Allegato.count({ where: { idTenant: ctx.idTenant, entita: d.entita, idEntita } })) >= LIMITI_ALLEGATI.perEntita)
+    throw new ConflictError(`Al massimo ${LIMITI_ALLEGATI.perEntita} documenti per ${ETICHETTA[d.entita]}`);
+  const uuidAllegato = randomUUID();
+  const percorso = `${ctx.idTenant}/${uuidAllegato}`;
+  await mkdir(path.dirname(assoluto(percorso)), { recursive: true });
+  await writeFile(assoluto(percorso), d.contenuto);
+  try {
+    const a = await Allegato.create({
+      uuidAllegato,
+      idTenant: ctx.idTenant,
+      entita: d.entita,
+      idEntita,
+      nomeFile: nomePulito(d.nome, tipo),
+      percorso,
+      tipoMime: tipo.mime,
+      dimensione: d.contenuto.length,
+      descrizione: d.descrizione || null,
+    });
+    traccia(ctx, 'vigilo.allegato.caricato', `Documento caricato: ${a.nomeFile}`, null, a, { entita: d.entita, id: d.uuid });
+    return (await presenta(ctx, [a], () => ({ entita: d.entita, uuid: d.uuid, titolo: null, eseguitaIl: null })))[0];
+  } catch (err) {
+    rimuoviFile([percorso]);
+    throw err;
   }
 }
 

@@ -57,6 +57,12 @@ export const LIMITI_PIATTAFORMA = {
   recuperoMinuti: { predefinito: 16, min: 4, max: 64 },
   /** Consultazioni (ADR117): la stessa persona sullo stesso oggetto entro questa pausa conta una volta */
   consultazioniPausaMinuti: { predefinito: 16, min: 1, max: 256 },
+  /** Demo dei settori (ADR117 fase 4): mesi di storia, dall'inizio a oggi */
+  demoMesi: { predefinito: 16, min: 4, max: 32 },
+  /** Ogni quanto si rilegge da auth-service se un tenant è demo (email solo nell'app) */
+  demoVerificaMinuti: { predefinito: 4, min: 1, max: 64 },
+  /** Per quante ore al massimo root può riaccendere le email degli avvisi di un tenant demo */
+  demoEmailOreMassime: { predefinito: 64, min: 1, max: 256 },
 } as const satisfies Record<string, Limiti>;
 
 export const PARAMETRI = {
@@ -71,4 +77,7 @@ export const PARAMETRI = {
   scostamentoPercento: parametro('VIGILO_SCOSTAMENTO_PERCENTO', LIMITI_PIATTAFORMA.scostamentoPercento),
   recuperoMinuti: parametro('VIGILO_RECUPERO_MINUTI', LIMITI_PIATTAFORMA.recuperoMinuti),
   consultazioniPausaMinuti: parametro('VIGILO_CONSULTAZIONI_PAUSA_MINUTI', LIMITI_PIATTAFORMA.consultazioniPausaMinuti),
+  demoMesi: parametro('VIGILO_DEMO_MESI', LIMITI_PIATTAFORMA.demoMesi),
+  demoVerificaMinuti: parametro('VIGILO_DEMO_VERIFICA_MINUTI', LIMITI_PIATTAFORMA.demoVerificaMinuti),
+  demoEmailOreMassime: parametro('VIGILO_DEMO_EMAIL_ORE_MASSIME', LIMITI_PIATTAFORMA.demoEmailOreMassime),
 } as const;

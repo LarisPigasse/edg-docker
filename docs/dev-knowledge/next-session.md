@@ -10,10 +10,32 @@
 
 ## 1. Dove siamo
 
-### Punto di ripartenza (2026-11-25, sera) — leggere per primo
+### Punto di ripartenza (2026-11-30) — leggere per primo
+
+#### Stato al 2026-11-30 (gestione della piattaforma, fase 5 — ADR123)
+- **Fase 5 FATTA e verificata; fasi 4 e 5 da committare** (messaggi proposti in chat). vigilo-service ricostruito; nessuna migrazione nuova.
+- **5a** mezzi a km o a ore con la stagione: `uso: { unita, iniziale, mensile, stagione? }` nella definizione, `curvaUso`/`quandoUso` in `calendario.ts`, rifornimenti che seguono l'uso (l/100 km o l/h), scadenze a soglia sul contatore della loro unità.
+- **5b-5d** definizioni `settori/agricoltura.ts` (azienda vitivinicola, trattori d'estate), `edilizia.ts` (impresa con 2 cantieri, ferma ad agosto), `logistica.ts` (polo logistico, punta da ottobre a dicembre, carrelli elettrici senza rifornimenti). Tutti e 4 i settori della libreria ora disponibili.
+- **Test**: Jest 377/377 (la definizione è controllata per ogni settore registrato). `prove/demo/prove-5.js <settore>` nel container vigilo-service, attese ricavate dalla definizione: Autotrasporto 25/25, Agricoltura 29/29, Edilizia 29/29, Logistica 26/26 (stessa impronta in due giri). La stagione si controlla su punta e calma di ogni mezzo (L080).
+- **pro-frontend**: stato della demo condiviso in `hooks/useDemo.ts` (`useDemoCreata`); su un tenant demo la riga delle impostazioni di Vigilo dice "Base aziendale, <settore> (dalla demo)"; settori su due colonne in `CreaDemoModal`.
+- **Il Tenant Demo ora è la demo Logistica e magazzino** (ricreato dall'interfaccia il 2026-11-30; prima provati Agricoltura ed Edilizia). Si cambia settore da SISTEMA › Tenant › Moduli › Ricrea demo.
+- **File temporanei**: crearli in `$HOME`, fuori dai repository (L081); la tsconfig di verifica con percorsi assoluti funziona da lì.
+- **Prossimo: fase 6** scheda del tenant (ADR117), poi fase 7 libreria in sola lettura. Proporre prima di implementare.
+- **Rimandati**: gestione root dei tipi di fornitore ancora contata come uso di Vigilo; filtri dei Logs a 470 px; esportazioni PDF/CSV nel browser.
+
+#### Stato al 2026-11-26 (gestione della piattaforma, fase 4 — ADR122)
+- **Fase 4 FATTA e verificata, da committare** (messaggi proposti in chat). Ricostruiti auth-service, vigilo-service e i due gateway; migrazioni **eseguite**: auth `2026-11-26-tenant-demo.sql`, vigilo `20261126-01-demo.js`.
+- **4a** segno `isDemo` sul tenant (solo root, voce del menu ⋮ in SISTEMA › Tenant, colonna Tipo con *Demo*). Il Tenant Demo Edg (id 2) è segnato. `prove/dati/prove-4a.js` 14/14.
+- **4b** generatore in `vigilo-service/src/domini/demo/` (definizione `settori/autotrasporto.ts`, solo dati, date relative a oggi, `VIGILO_DEMO_MESI` 16; un seme per voce, L079). `prove/demo/prove-4b.js` 24/24 su un tenant finto (due giri, stessa impronta, circa 40 s).
+- **4c** `POST/GET /piattaforma/tenant/:id/demo` (root, 202, fasi in sottofondo) e `PATCH …/demo/email {ore}`; email dei tenant demo solo nell'app (`demo/email.ts`). `prove/demo/prove-4c.js` 19/19.
+- **4d** pro-frontend: riga Demo nel riquadro di Vigilo (finestra Moduli), Crea/Ricrea con avanzamento, email riaccese per 1-64 ore. A video 1440/1024/470.
+- **Il Tenant Demo ora È la demo Autotrasporto generata** (ricreata dall'interfaccia il 2026-11-26). Snapshot dei dati fatti a mano: `vigilo-service/uploads/.snapshot-tenant2-2026-11-26.json` e `…-documenti/`. Gli script `prove/demo/demo.js`, `guasti.js`, `costo/demo.js`, `rifornimenti/demo.js` sono superati.
+- **Ultimo ritocco da ricostruire**: vigilo-service (409 invece di 500 se si elimina mentre la demo si prepara, `piattaforma/eliminazioni.ts`). Jest 356/356.
+- **Prossimo: fase 5** demo Agricoltura e Movimento terra (un file di definizione ciascuno in `domini/demo/settori/`, più la voce nel registro). Proporla con le domande (che aziende, mezzi, persone, controlli tipici) prima di implementare.
+- **Da decidere più avanti**: gestione root dei tipi di fornitore da EDG Pro ancora contata come uso di Vigilo (vedi stato 2026-11-25).
 
 #### Stato al 2026-11-25, sera (gestione della piattaforma, fasi 1-3 — ADR117)
-- **Fasi 1, 2 e 3 FATTE e verificate.** Fasi 1-2 già committate dall'utente; **fase 3 da committare** (messaggi proposti in chat). Ricostruiti: log-service, vigilo-service, api-gateway-1 e api-gateway-2. Nessuna migrazione in sospeso.
+- **Fasi 1, 2 e 3 FATTE e verificate.** Tutte committate dall'utente (fase 3 il 2026-11-25 alle 18:40, nei due repository). Ricostruiti: log-service, vigilo-service, api-gateway-1 e api-gateway-2. Nessuna migrazione in sospeso.
 - **Fase 3 (ADR121)**: vigilo-service `domini/piattaforma/` (`tabelle.ts` DATI/CONFIGURAZIONE, `eliminazioni.ts`, `piattaforma.service.ts`, `piattaforma.routes.ts`): `GET /piattaforma/tenant/:id/dati` (personale EDG con sistema.tenant) e `DELETE` solo root con `{modo: 'dati'|'tutto', conferma: id}`; settori della libreria spostati in `GET /piattaforma/libreria/modelli` (`libreria/libreria.service.ts`; `libreria.routes.ts` eliminato). Pro-frontend: `components/module-data/` (registro `MODULE_DATI`, `DatiModulo`, `EliminaDatiModal`), `utils/datiModuli.ts`, `api/datiModuliApi.ts`, riquadro Dati/Configurazione nella finestra Moduli; "Elimina i dati…" solo root. Jest 338/338, `prove/dati/prove-3a.js` 21/21, a video 1440/1024/470 con `prepara-3b.js` (tenant di prova poi eliminato).
 - **Gateway**: campo `nonUso` in `config/serviceRoutes.js` (Vigilo: `['/piattaforma']`): le letture di EDG Pro non sono "Accesso a vigilo". Il registro d'uso decide PRIMA di `next()` (L078: l'inoltro a flusso riscrive `req.url`). Verificato dal vivo: root nessun accesso, demo.admin un accesso.
 - **Da decidere più avanti** (proposto, non chiesto): la gestione root dei tipi di fornitore (`/api/vigilo/fornitori/tipi` da EDG Pro) conta ancora come uso di Vigilo: spostare sotto `/piattaforma` solo la gestione riservata a root, lasciando la lettura dove sta.

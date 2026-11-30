@@ -37,3 +37,10 @@ export function setCurrentAccount(accountId: number): void {
 
 /** Account della richiesta in corso; undefined nei processi pianificati */
 export const currentAccountId = (): number | undefined => storage.getStore()?.accountId;
+
+/**
+ * Esegue `fn` come se lo facesse `accountId` (creatoDa e modificatoDa delle
+ * righe): la demo dei settori scrive come demo.admin o come l'addetto (ADR117)
+ */
+export const comeAccount = <T>(accountId: number, fn: () => Promise<T>): Promise<T> =>
+  storage.run({ requestId: currentRequestId(), accountId }, fn);

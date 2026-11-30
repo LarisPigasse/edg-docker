@@ -15,6 +15,10 @@
 //       Account attivi del tenant con i permessi del ruolo:
 //       [{ id, email, nome, permissions }]. Serve a Vigilo per l'"ufficio"
 //       degli avvisi (chi ha vigilo.read o vigilo.write).
+//   GET /internal/tenants/:id                      (ADR117 fase 4)
+//       Il tenant: { id, name, slug, isActive, isSystem, isDemo }. Serve a
+//       Vigilo per ricreare la demo solo su un tenant demo e per tenere le
+//       email degli avvisi dei tenant demo solo nell'app. 404 se non esiste.
 //   GET /internal/accounts?ids=1,2,3              (ADR088)
 //       Nome ed email degli account (al massimo 64): [{ id, nome, email }],
 //       nome = nome e cognome, altrimenti l'email (ADR081).
@@ -26,7 +30,7 @@ import { Router, Request, Response } from 'express';
 import Joi from 'joi';
 import { requireInternalCall } from '../middleware/internalMiddleware';
 import { validateParams, validateQuery } from '../middleware/validate';
-import { successResponse } from '../utils/response';
+import { notFound, successResponse } from '../utils/response';
 import { nomeAccount } from '../utils/assistenza';
 import type { ModuleService } from '../services/ModuleService';
 
@@ -78,6 +82,15 @@ export const createInternalRouter = (
       config: attivazione?.config ?? null,
       tenant: tenant ? { nome: tenant.name, clienteUuid: tenant.clienteUuid ?? null } : null,
     });
+  });
+
+  router.get('/tenants/:id', validateParams(tenantParam), async (req: Request, res: Response) => {
+    const t = await Tenant.findByPk(Number(req.params.id), { attributes: ['id', 'name', 'slug', 'isActive', 'isSystem', 'isDemo'] });
+    if (!t) {
+      notFound(res, 'Tenant');
+      return;
+    }
+    successResponse(res, { id: t.id, name: t.name, slug: t.slug, isActive: !!t.isActive, isSystem: !!t.isSystem, isDemo: !!t.isDemo });
   });
 
   router.get('/tenants/:id/accounts', validateParams(tenantParam), async (req: Request, res: Response) => {

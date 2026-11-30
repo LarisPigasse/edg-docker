@@ -45,7 +45,7 @@ const generali = Joi.object({
   .messages({ 'object.min': 'Nessun parametro da cambiare' });
 
 const paramAnno = Joi.object({ anno: Joi.number().integer().required() });
-const corpoAnno = Joi.object({
+export const corpoAnno = Joi.object({
   stato: Joi.string()
     .valid(...STATI_COSTI)
     .required()
@@ -81,11 +81,11 @@ const corpoCalcolo = Joi.object({
   anno: Joi.number().integer().allow(null).label("L'anno dei costi aziendali"),
 });
 
-const corpoSalva = corpoCalcolo.keys({ descrizione: Joi.string().trim().max(128).allow('', null).label('La descrizione') });
-const corpoPrezzo = Joi.object({
+export const corpoSalva = corpoCalcolo.keys({ descrizione: Joi.string().trim().max(128).allow('', null).label('La descrizione') });
+export const corpoPrezzo = Joi.object({
   prezzo: fra(L.costoAnnuo).allow(null).required().label('Il prezzo applicato'),
 });
-const corpoReale = Joi.object({
+export const corpoReale = Joi.object({
   costoReale: fra(L.costoAnnuo).allow(null).required().label('Il costo reale'),
   note: Joi.string().trim().max(1024).allow('', null).label('Le note'),
 });

@@ -11,7 +11,9 @@
 //     tentativi (parametro della piattaforma) la consegna passa a "fallito";
 //   - nel silenzio notturno del tenant non parte niente;
 //   - chi non ha account trova in fondo "Non ricevere più questi avvisi";
-//     se l'ha già chiesto, la consegna si risolve senza email (B8d-4).
+//     se l'ha già chiesto, la consegna si risolve senza email (B8d-4);
+//   - tenant demo: l'avviso resta nell'app, la consegna si risolve senza
+//     email, salvo riaccensione a mano di root (ADR117 fase 4).
 // Gira a ogni giro delle email e subito dopo una generazione con email nuove,
 // un giro alla volta (segnalaInvio).
 // =============================================================================
@@ -29,6 +31,7 @@ import { invioEmail } from './invio';
 import { chiaveRecapito } from './recapiti';
 import { recapitiDi } from './recapiti.service';
 import { TIPO_LIBRERIA } from '../aggiornamenti/avvisoLibreria';
+import { MOTIVO_EMAIL_SPENTE, emailSpente } from '../demo/email';
 
 export interface EsitoInvio {
   inviate: number;
@@ -50,6 +53,12 @@ export async function inviaEmailSubito(adesso: Date = new Date()): Promise<Esito
     }
     return silenzio.get(idTenant)!;
   };
+  /** Tenant demo con le email spente (letto una volta per giro) */
+  const spente = new Map<number, boolean>();
+  const demoSpenta = async (idTenant: number) => {
+    if (!spente.has(idTenant)) spente.set(idTenant, await emailSpente(idTenant, adesso));
+    return spente.get(idTenant)!;
+  };
 
   let ultimo = 0;
   for (;;) {
@@ -65,6 +74,10 @@ export async function inviaEmailSubito(adesso: Date = new Date()): Promise<Esito
     const preferenze = await preferenzeDi(lotto);
     const subito: Consegna[] = [];
     for (const c of lotto) {
+      if (await demoSpenta(c.idTenant)) {
+        await c.update({ stato: 'risolto', errore: MOTIVO_EMAIL_SPENTE });
+        continue;
+      }
       if (invioEmail(preferenzeDella(c, preferenze), c.avviso!.urgente) !== 'subito') continue;
       if (await zitto(c.idTenant)) esito.rimandate++;
       else subito.push(c);

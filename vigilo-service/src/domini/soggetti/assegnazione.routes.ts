@@ -23,7 +23,7 @@ const presenta = (a: Assegnazione) => ({
 });
 
 const lista = schemaLista(['dal'], 'dal', { soggetto: uuid, persona: uuid, inCorso: Joi.boolean() });
-const crea = Joi.object({ soggetto: uuid.required(), persona: uuid.required(), dal: giorno.required(), al: giorno.allow(null), note: Joi.string().trim().max(1024).allow('', null) });
+export const crea = Joi.object({ soggetto: uuid.required(), persona: uuid.required(), dal: giorno.required(), al: giorno.allow(null), note: Joi.string().trim().max(1024).allow('', null) });
 const modifica = Joi.object({ dal: giorno, al: giorno.allow(null), note: Joi.string().trim().max(1024).allow('', null) }).min(1);
 
 export const assegnazioniRoutes = Router();

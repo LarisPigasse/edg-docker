@@ -5,6 +5,7 @@
 // decide come comportarsi se auth-service non risponde (eccezione).
 //   configModulo  impostazioni di Vigilo scelte da EDG per il tenant
 //   nomiAccount   nome ed email degli account (nome nel registro)
+//   tenantAuth    il tenant: attivo, di sistema, demo (ADR117 fase 4)
 // =============================================================================
 
 const AUTH_SERVICE_URL = process.env.AUTH_SERVICE_URL || 'http://auth-service:3001';
@@ -44,6 +45,18 @@ export interface AccountTenant extends NomeAccount {
 
 /** Account attivi del tenant con i permessi del ruolo (ADR090: l'"ufficio" degli avvisi) */
 export const accountTenant = (idTenant: number): Promise<AccountTenant[]> => leggi<AccountTenant[]>(`/tenants/${idTenant}/accounts`);
+
+export interface TenantAuth {
+  id: number;
+  name: string;
+  slug: string;
+  isActive: boolean;
+  isSystem: boolean;
+  isDemo: boolean;
+}
+
+/** Il tenant come lo conosce auth-service (demo, sistema, attivo) */
+export const tenantAuth = (idTenant: number): Promise<TenantAuth> => leggi<TenantAuth>(`/tenants/${idTenant}`);
 
 /** Nome ed email degli account (al massimo 64 per chiamata) */
 export const nomiAccount = (ids: number[]): Promise<NomeAccount[]> =>

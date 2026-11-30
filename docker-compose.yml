@@ -647,6 +647,9 @@ services:
       VIGILO_SCOSTAMENTO_PERCENTO: ${VIGILO_SCOSTAMENTO_PERCENTO:-32} # costo dei mezzi: % sopra la media della categoria per segnalare, da 8 a 128
       VIGILO_RECUPERO_MINUTI: ${VIGILO_RECUPERO_MINUTI:-16} # controllo del ricalcolo di oggi se a mezzanotte il servizio non girava, da 4 a 64 minuti
       VIGILO_CONSULTAZIONI_PAUSA_MINUTI: ${VIGILO_CONSULTAZIONI_PAUSA_MINUTI:-16} # la stessa consultazione entro la pausa conta una volta, da 1 a 256 minuti (ADR117)
+      VIGILO_DEMO_MESI: ${VIGILO_DEMO_MESI:-16} # mesi di storia della demo dei settori, da 4 a 32 (ADR117 fase 4)
+      VIGILO_DEMO_VERIFICA_MINUTI: ${VIGILO_DEMO_VERIFICA_MINUTI:-4} # ogni quanto si rilegge se un tenant è demo (email solo nell'app), da 1 a 64
+      VIGILO_DEMO_EMAIL_ORE_MASSIME: ${VIGILO_DEMO_EMAIL_ORE_MASSIME:-64} # ore massime di email riaccese su un tenant demo, da 1 a 256
     volumes:
       - vigilo-uploads:/app/uploads
     expose:

@@ -20,6 +20,11 @@ export interface Contesto {
    * pagina Soggetti): non è una consultazione (ADR117) né, nel gateway, un accesso
    */
   sfondo?: boolean;
+  /**
+   * Nessun evento di audit riga per riga (traccia): la creazione della demo
+   * (ADR117 fase 4) scrive centinaia di righe e lascia un solo evento riassuntivo
+   */
+  silenzioso?: boolean;
 }
 
 export function contestoDi(req: Request): Contesto {

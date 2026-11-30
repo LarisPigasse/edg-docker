@@ -31,7 +31,7 @@ const campi = {
   note: Joi.string().trim().max(4096).allow('', null),
 };
 
-const nuovo = Joi.object({ ...campi, soggetto: uuid.required(), fattoIl: giorno.required(), voce: voce.required(), importo: Joi.number().required() });
+export const nuovo = Joi.object({ ...campi, soggetto: uuid.required(), fattoIl: giorno.required(), voce: voce.required(), importo: Joi.number().required() });
 const modifica = Joi.object(campi).min(1);
 const lista = schemaLista(['fattoIl'], 'fattoIl', { soggetto: uuid, voce, dal: giorno, al: giorno });
 
