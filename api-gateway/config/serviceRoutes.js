@@ -33,7 +33,6 @@
 // quelle del catalogo (modules.key): niente alias.
 // =============================================================================
 
-const VEHICLE_SERVICE = process.env.VEHICLE_SERVICE_URL || 'http://vehicle-service:3003';
 const SYSTEM_SERVICE = process.env.SYSTEM_SERVICE_URL || 'http://system-service:3004';
 const LOG_SERVICE = process.env.LOG_SERVICE_URL || 'http://log-service:4000';
 const VIGILO_SERVICE = process.env.VIGILO_SERVICE_URL || 'http://vigilo-service:3006';
@@ -44,8 +43,6 @@ const SERVICE_ROUTES = Object.freeze([
 
   // Moduli attivabili per tenant
   { prefix: '/api/vigilo', target: VIGILO_SERVICE, upstream: '/api/vigilo', module: 'vigilo', service: 'vigilo-service', stream: true, nonUso: ['/piattaforma'] },
-  // vecchio Vigilo, da eliminare quando Vigilo sara' pronto (ADR060)
-  { prefix: '/api/vehicles', target: VEHICLE_SERVICE, upstream: '/api/vehicles', module: 'vigilo', service: 'vehicle-service' },
 
   // Gestione interna (nessun modulo)
   { prefix: '/api/system/health', target: LOG_SERVICE, upstream: '/api/system/health', module: null, service: 'log-service' },
@@ -72,4 +69,4 @@ const STREAM_PREFIXES = Object.freeze(SERVICE_ROUTES.filter(r => r.stream).map(r
 /** Il percorso appartiene a una rotta a flusso? */
 const isStreamPath = path => STREAM_PREFIXES.some(p => path === p || path.startsWith(p + '/'));
 
-module.exports = { SERVICE_ROUTES, STREAM_PREFIXES, isStreamPath, VEHICLE_SERVICE, SYSTEM_SERVICE, LOG_SERVICE, VIGILO_SERVICE };
+module.exports = { SERVICE_ROUTES, STREAM_PREFIXES, isStreamPath, SYSTEM_SERVICE, LOG_SERVICE, VIGILO_SERVICE };

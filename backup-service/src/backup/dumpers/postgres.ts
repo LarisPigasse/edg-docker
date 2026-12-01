@@ -1,6 +1,6 @@
 // src/backup/dumpers/postgres.ts
 //
-// PostgreSQL (system-service, vehicle-service): un file per database nel
+// PostgreSQL (system-service, vigilo-service): un file per database nel
 // formato "custom" di pg_dump (gia' compresso, ripristinabile anche per
 // singola tabella con pg_restore), piu' i ruoli del cluster (utenti e
 // permessi), senza i quali i dump non si ripristinano su un server nuovo.

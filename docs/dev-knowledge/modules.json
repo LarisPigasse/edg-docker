@@ -23,8 +23,8 @@
     },
     "vehicle-service (backend)": {
       "status": "stable",
-      "notes": "4 blocchi + cron completati e committati. Da validare integrazione con frontend.",
-      "lastUpdated": "2026-03-16"
+      "notes": "DISMESSO il 2026-12-01 (ADR126): tolto da compose, gateway, log-service e backup; edg_vehicles e vehicle_user eliminati. Sostituito da Vigilo.",
+      "lastUpdated": "2026-12-01"
     },
     "control-tower-mcp": {
       "status": "stable",
@@ -32,34 +32,34 @@
       "lastUpdated": "2026-03-16"
     },
     "pro-frontend (core/template)": {
-      "status": "review",
-      "notes": "SUPERATO: non e piu la base per i moduli, sostituito da @edg/ui in edg-system. Resta in edg-docker solo come sorgente dei moduli accounts/system/vehicles ancora da migrare.",
-      "lastUpdated": "2026-08-31"
+      "status": "stable",
+      "notes": "DISMESSO il 2026-12-01 (ADR126): cartella edg-docker/pro-frontend eliminata. Il pro-frontend vivo è edg-system/apps/pro-frontend.",
+      "lastUpdated": "2026-12-01"
     },
     "pro-frontend (auth module)": {
-      "status": "review",
-      "notes": "Funzionale ma da rivedere. Verificare setAuthToken() all'init e flusso token refresh.",
-      "lastUpdated": "2026-03-16"
+      "status": "stable",
+      "notes": "DISMESSO il 2026-12-01 (ADR126) con il vecchio pro-frontend di edg-docker: l'autenticazione vive in @edg/auth.",
+      "lastUpdated": "2026-12-01"
     },
     "pro-frontend (accounts module)": {
       "status": "stable",
-      "notes": "Completato: PageHeader, rowActions menu, AccountFilters dropdown, hard delete, token refresh auto, Redis blacklist immediata, Table render prop per sorting.",
-      "lastUpdated": "2026-03-24"
+      "notes": "DISMESSO il 2026-12-01 (ADR126) con il vecchio pro-frontend: rifatto in edg-system come SISTEMA › Account.",
+      "lastUpdated": "2026-12-01"
     },
     "pro-frontend (vehicle module)": {
-      "status": "in-progress",
-      "notes": "Blocco B (Autisti) in sviluppo. Bug attivo: res.data.map — fix: usare res.data.data.",
-      "lastUpdated": "2026-03-16"
+      "status": "stable",
+      "notes": "DISMESSO il 2026-12-01 (ADR126) con vehicle-service e il vecchio pro-frontend: sostituito da Vigilo.",
+      "lastUpdated": "2026-12-01"
     },
     "pro-frontend (sessions module)": {
       "status": "stable",
-      "notes": "Completato: PageHeader standard, ConfirmModal revoca sessione, RevocaSession con Redis blacklist immediata, useSessions NodeJS.Timeout fix.",
-      "lastUpdated": "2026-03-24"
+      "notes": "DISMESSO il 2026-12-01 (ADR126) con il vecchio pro-frontend: rifatto in edg-system come SISTEMA › Sessioni.",
+      "lastUpdated": "2026-12-01"
     },
     "pro-frontend (system module)": {
       "status": "stable",
-      "notes": "Riorganizzazione features: sessions→accounts, alerts+logs→system. InfoPage unifica HealthPage+AlertsPage in 3 tab flat (Salute, Alert Manager, Storico). Ogni tab gestisce autonomamente hook e refresh.",
-      "lastUpdated": "2026-03-25"
+      "notes": "DISMESSO il 2026-12-01 (ADR126) con il vecchio pro-frontend: rifatto in edg-system come SISTEMA › Info e Logs.",
+      "lastUpdated": "2026-12-01"
     },
     "multi-tenant feature toggling": {
       "status": "stable",
@@ -67,9 +67,9 @@
       "lastUpdated": "2026-10-07"
     },
     "pro-frontend (vehicles module)": {
-      "status": "in-progress",
-      "notes": "Blocco A+B riallineati al backend reale: types/api/hooks/pages/componenti tutti corretti. Blocchi C (Scadenze), D (Storico), I (Config) ancora placeholder.",
-      "lastUpdated": "2026-07-01"
+      "status": "stable",
+      "notes": "DISMESSO il 2026-12-01 (ADR126) con vehicle-service e il vecchio pro-frontend: sostituito da Vigilo.",
+      "lastUpdated": "2026-12-01"
     },
     "edg-system (monorepo)": {
       "status": "stable",
@@ -97,14 +97,14 @@
       "lastUpdated": "2026-11-25"
     },
     "asset-frontend (edg-docker)": {
-      "status": "review",
-      "notes": "ASSORBITO in edg-system. ADR010 (due soli frontend) lo rende superfluo: NON va piu toccato ne sviluppato. La cartella in edg-docker e da eliminare.",
-      "lastUpdated": "2026-08-31"
+      "status": "stable",
+      "notes": "ELIMINATO il 2026-12-01 (ADR126, git rm): assorbito in edg-system come previsto da ADR010.",
+      "lastUpdated": "2026-12-01"
     },
     "migrazione moduli pro-frontend -> edg-system": {
-      "status": "planned",
-      "notes": "accounts, system e vehicles restano in edg-docker/pro-frontend e vanno portati in edg-system/apps/pro-frontend appoggiandosi a @edg/ui e @edg/auth. Chiude ADR011.",
-      "lastUpdated": "2026-08-31"
+      "status": "stable",
+      "notes": "CHIUSA senza migrare (ADR126): accounts e system già rifatti in edg-system, vehicles sostituito da Vigilo. Vecchio pro-frontend eliminato. Chiude ADR011.",
+      "lastUpdated": "2026-12-01"
     },
     "vigilo (modulo app-frontend)": {
       "status": "review",
@@ -147,8 +147,8 @@
       "lastUpdated": "2026-10-07"
     },
     "vigilo-service": {
-      "status": "review",
-      "notes": "ADR125: GET /piattaforma/libreria (libreria per EDG Pro, uso senza demo), tipi di fornitore root in /piattaforma/fornitori/tipi. Jest 386/386, prove-7a 37/37. Da committare.",
+      "status": "stable",
+      "notes": "Fino ad ADR125 committato: demo per 4 settori, libreria per EDG Pro (/piattaforma/libreria), tipi di fornitore root sotto /piattaforma. Jest 386/386.",
       "lastUpdated": "2026-12-01"
     },
     "app-frontend (vigilo)": {
@@ -167,8 +167,8 @@
       "lastUpdated": "2026-11-04"
     },
     "pro-frontend (gestione moduli e Vigilo, ADR117)": {
-      "status": "review",
-      "notes": "Fasi 1-7 fatte e provate (ADR125: SISTEMA › Librerie, libreria di Vigilo in sola lettura, tipi di fornitore sotto /piattaforma). Fase 7 da committare. Piano ADR117 concluso.",
+      "status": "stable",
+      "notes": "Piano ADR117 concluso: fasi 1-7 fatte, provate e committate (ultima ADR125, SISTEMA › Librerie). Rimandato: PDF della libreria.",
       "lastUpdated": "2026-12-01"
     }
   }

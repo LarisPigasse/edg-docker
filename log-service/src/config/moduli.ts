@@ -13,8 +13,6 @@
 /** Servizio (nome del container) → chiave del modulo nel catalogo di auth-service */
 export const MODULO_DEL_SERVIZIO: Readonly<Record<string, string>> = Object.freeze({
   'vigilo-service': 'vigilo',
-  // vecchio Vigilo, da togliere con vehicle-service (ADR060)
-  'vehicle-service': 'vigilo',
 });
 
 /** Valore del filtro per gli eventi senza modulo */

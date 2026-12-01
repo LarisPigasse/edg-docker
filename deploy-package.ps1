@@ -19,7 +19,7 @@
     .\deploy-package.ps1
 #>
 
-$folders = @('auth-service', 'log-service', 'email-service', 'vehicle-service', 'api-gateway', 'postgres')
+$folders = @('auth-service', 'log-service', 'email-service', 'api-gateway', 'postgres')
 
 $projectRoot = Get-Location
 $staging = "$env:TEMP\edg-deploy"

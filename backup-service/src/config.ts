@@ -50,11 +50,11 @@ export const config = {
     password: env('MONGO_PASSWORD'),
   },
   /**
-   * Volumi dei file caricati, montati in sola lettura: un archivio per volume.
-   * L'id del primo resta 'uploads' per i manifest gia' scritti (ADR099).
+   * Volumi dei file caricati, montati in sola lettura: un archivio per volume
+   * (ADR099). I file dei veicoli ('uploads') sono spariti con vehicle-service
+   * (2026-12-01): i backup vecchi che li hanno restano leggibili, l'id non si riusa.
    */
   uploads: [
-    { id: 'uploads', label: 'File caricati (veicoli)', dir: env('UPLOADS_DIR', '/data/vehicle-uploads'), file: 'vehicle-uploads.tar.gz', escludi: [], facoltativo: false },
     // documenti di Vigilo; .in-arrivo = caricamenti non ancora finiti; facoltativo:
     // dove Vigilo non e' installato il volume non e' montato e si salta
     { id: 'vigilo-uploads', label: 'Documenti di Vigilo', dir: env('VIGILO_UPLOADS_DIR', '/data/vigilo-uploads'), file: 'vigilo-uploads.tar.gz', escludi: ['./.in-arrivo'], facoltativo: true },

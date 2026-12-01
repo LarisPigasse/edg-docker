@@ -19,7 +19,7 @@ const { mountServiceRoutes, runChain } = require('./middleware/serviceProxy');
 const { LIMITE_PUBBLICO, createPublicLimiter } = require('./middleware/publicRoute'); // ADR098
 const { createLogClient } = require('./middleware/logClient'); // eventi del gateway (ADR117)
 const { createRegistroUso } = require('./middleware/registroUso'); // accessi ai moduli (ADR117)
-const { SERVICE_ROUTES, VEHICLE_SERVICE, SYSTEM_SERVICE, VIGILO_SERVICE, isStreamPath } = require('./config/serviceRoutes'); // ADR009, ADR060, ADR069
+const { SERVICE_ROUTES, SYSTEM_SERVICE, VIGILO_SERVICE, isStreamPath } = require('./config/serviceRoutes'); // ADR009, ADR060, ADR069
 
 // Identita' della build (ADR044): build-info.json e' scritto dal Dockerfile.
 // Fuori da Docker il file non c'e': valori null.
@@ -74,7 +74,7 @@ const PORT = parseInt(process.env.PORT || '8080', 10);
 // CONFIGURAZIONE SERVIZI
 // =============================================================================
 const AUTH_SERVICE = process.env.AUTH_SERVICE_URL || 'http://auth-service:3001';
-// Gli altri servizi (vehicle, system, log) sono in config/serviceRoutes.js
+// Gli altri servizi (vigilo, system, log) sono in config/serviceRoutes.js
 
 // Route protette che richiedono JWT validation + gateway headers
 const PROTECTED_AUTH_ROUTES = ['/change-password', '/logout-all', '/me', '/sessions', '/blocked-users', '/users', '/accounts', '/tenants', '/modules', '/assistenza']; // '/modules': catalogo moduli (ADR047); '/assistenza': accesso assistito (ADR085)
@@ -233,7 +233,6 @@ app.get('/health', (req, res) => {
     },
     services: {
       auth: AUTH_SERVICE,
-      vehicle: VEHICLE_SERVICE,
       system: SYSTEM_SERVICE,
       vigilo: VIGILO_SERVICE,
       routes: SERVICE_ROUTES.map(({ prefix, service, module }) => ({ prefix, service, module })),

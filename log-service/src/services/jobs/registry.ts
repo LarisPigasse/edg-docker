@@ -37,14 +37,6 @@ export const EXPECTED_JOBS: ExpectedJob[] = [
     graceMs: HOUR_MS,
   },
   {
-    id: 'vehicle.daily-status-check',
-    name: 'Controllo giornaliero scadenze veicoli',
-    service: 'vehicle-service',
-    schedule: 'ogni giorno alle 06:00',
-    everyMs: 24 * HOUR_MS,
-    graceMs: HOUR_MS,
-  },
-  {
     id: 'vigilo.ricalcolo',
     name: 'Vigilo: ricalcolo notturno delle scadenze',
     service: 'vigilo-service',

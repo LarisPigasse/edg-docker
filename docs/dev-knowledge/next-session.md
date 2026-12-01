@@ -12,6 +12,13 @@
 
 ### Punto di ripartenza (2026-11-30) — leggere per primo
 
+#### Stato al 2026-12-01, tarda mattinata (dismissione di vehicle-service — ADR126)
+- **Fatto e verificato, da committare** (in edg-docker l'utente ha già eseguito `git rm` di vehicle-service e asset-frontend). Ricostruiti log-service, backup-service e i due gateway; postgres ricreato (`POSTGRES_DB: edg_system`).
+- vehicle-service tolto da compose (dev e prod), gateway, log-service (salute, processo, modulo), backup-service (archivio dei file dei veicoli), `deploy-package.ps1`, `.env.production`; in pro-frontend tolto il gruppo "Veicoli" dal catalogo dei permessi. `DROP DATABASE edg_vehicles` e `DROP ROLE vehicle_user` eseguiti: restano edg_system ed edg_vigilo.
+- Cartelle eliminate dall'utente: pro-frontend, app-frontend, edg-frontend (repository propri su GitHub; in pro-frontend c'erano 13 modifiche non committate, perse per scelta). In edg-docker resta forse una cartella `app-frontend` vuota (bloccata al momento della cancellazione): si può togliere a mano. Nel `.env` locale le righe `POSTGRES_VEHICLE_*` non servono più.
+- **La "migrazione dei moduli pro-frontend -> edg-system" è chiusa senza migrare** (accounts e system già rifatti, vehicles sostituito da Vigilo). Chiude ADR011.
+- **Prossimo: revisione di @edg/ui, blocco 2** (coerenza delle API: scale delle misure, varianti di Button, className assente in 18 componenti su 56). Proporla prima di implementare.
+
 #### Stato al 2026-12-01 (gestione della piattaforma, fase 7 — ADR125): PIANO ADR117 CONCLUSO
 - **Fase 7 FATTA e verificata, da committare** (fase 6 già committata). vigilo-service ricostruito; nessuna migrazione; gateway non toccati.
 - **vigilo-service**: `GET /piattaforma/libreria` (personale EDG con `sistema.tenant`): settori con numeri, voci per tipo con settori (preselezionata o no), parole pronte (`frasiControllo` + `domini/libreria/libreria.presenta.ts`), "in uso presso N tenant" esclusi i demo (`impostazioni.demo`). `/piattaforma/libreria/modelli` resta per l'attivazione.
@@ -150,6 +157,10 @@ verificata dal vivo e committata in edg-docker ed edg-system.
 
 ## 2. Rimandato (non dimenticare)
 
+**Da fare INSIEME all'utente (segnalati il 2026-12-01, ADR126):**
+- `docker-compose.prod.yml` non contiene **vigilo-service** né il volume `vigilo-uploads` (né il suo montaggio in backup-service); `deploy-package.ps1` non include system-service, vigilo-service e backup-service. Da allineare prima del primo deploy.
+- Il gateway conosce ancora il frontend **`edg`** (porta 5175, `FRONTEND_EDG_URL`, `FRONTENDS.edg` in `gateway.js`), che era `edg-frontend`, ora eliminato.
+
 **Per la revisione globale di pro-frontend e app-frontend (fine Vigilo)** — criterio deciso il 2026-10-26: subito ciò che tocca correttezza/sicurezza, il codice appena scritto o uno schema che si propagherebbe; qui aspetto, coerenza fra app, altri moduli
 - @edg/ui `Sheet`: su telefono i pulsanti del footer sono in colonna senza spazio fra loro (`space-x-2` vale solo in riga): usare `gap-2`.
 - @edg/ui `Sheet`: all'apertura il fuoco va sul primo campo con il testo selezionato (es. orario nel pannello Regole degli avvisi); su telefono apre la tastiera.
@@ -186,7 +197,7 @@ verificata dal vivo e committata in edg-docker ed edg-system.
 **Alla pubblicazione in produzione**
 - Copia dei backup **fuori sede e cifrata** (idea: rclone verso hosting Aruba o storage a oggetti), conservazione definitiva (oggi 2/1/1), **prova di ripristino** vera.
 - Monitor esterno della piattaforma (serve approvazione della direzione).
-- `CRON_RUN_ON_START: 'false'` in produzione (auth-service e vehicle-service).
+- `CRON_RUN_ON_START: 'false'` in produzione (auth-service).
 - Sul server, una volta: `node dist/scripts/normalizeServiceNames.js` nel container log-service (ADR044).
 - Sul server, una volta: migrazione `auth-service/migrations/2026-10-01-module-catalog.sql` (ADR048) **insieme** al deploy del nuovo auth-service (toglie la riga `*` di EDG: con il vecchio codice EDG resterebbe senza moduli). Poi `auth-service/migrations/2026-10-01-admin-account-permission.sql` (ADR049), `2026-10-05-module-branding.sql` (ADR054), `2026-10-06-module-showcase.sql` (ADR056), `2026-10-06-module-version.sql` (ADR057), `2026-10-06-tenant-cliente.sql` (ADR058), `2026-10-06-tenant-drop-sector.sql` (ADR059). In system-service: `npx sequelize db:migrate` (migrazione `20261006-01-settori.js`, ADR059). Nei compose c'è la nuova variabile `AUTH_SERVICE_URL` per system-service (ADR058).
 - ADR039 punto 5: utente MongoDB con permessi minimi, scadenza/archiviazione dei log (ADR037), riepilogo settimanale di igiene.
@@ -194,8 +205,7 @@ verificata dal vivo e committata in edg-docker ed edg-system.
 
 **Su indicazione dell'utente**
 - Rotazione dei log Docker anche in locale (`docker-compose.yml`): **aspettare che lo dica lui**.
-- Tabella `vehicle_deadlines` mancante (il controllo giornaliero veicoli fallisce): con la **revisione del modulo veicoli**.
-- **vehicles è la vecchia versione di Vigilo** (detto dall'utente 2026-10-07): quando Vigilo sarà pronto, vehicle-service e `/api/vehicles` si eliminano (togliere la riga in `api-gateway/config/serviceRoutes.js`). I permessi `vigilo.*` nasceranno con Vigilo: nessuna rinomina di `vehicles.*`. Oggi **nessun ruolo ha `vigilo.*` o `tracking.*`**: in app-frontend Vigilo e Tracking li vede solo root.
+- ~~vehicles è la vecchia versione di Vigilo~~: **vehicle-service dismesso il 2026-12-01** (ADR126).
 
 ## 3. Prossimo argomento: gestione dei moduli
 

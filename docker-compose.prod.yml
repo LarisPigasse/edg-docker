@@ -160,9 +160,7 @@ services:
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: edg_vehicles
-      POSTGRES_VEHICLE_USER: ${POSTGRES_VEHICLE_USER}
-      POSTGRES_VEHICLE_PASSWORD: ${POSTGRES_VEHICLE_PASSWORD}
+      POSTGRES_DB: edg_system
       POSTGRES_SYSTEM_USER: ${POSTGRES_SYSTEM_USER}
       POSTGRES_SYSTEM_PASSWORD: ${POSTGRES_SYSTEM_PASSWORD}
     volumes:
@@ -173,7 +171,7 @@ services:
     networks:
       - internal
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER} -d edg_vehicles']
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER} -d edg_system']
       interval: 30s
       timeout: 10s
       retries: 5
@@ -434,71 +432,12 @@ services:
     volumes:
       # Sul server: cartella locale finche' non si definisce la copia fuori sede
       - ${BACKUP_HOST_DIR:-./backups}:/backups
-      - vehicle-uploads:/data/vehicle-uploads:ro
     expose:
       - '3005'
     labels:
       - 'traefik.enable=false'
     networks:
       - internal
-
-  # ===========================================================================
-  # VEHICLE SERVICE (già production-ready nel file originale)
-  # ===========================================================================
-  vehicle-service:
-    logging: *default-logging
-    build:
-      context: ./vehicle-service
-      dockerfile: Dockerfile
-      target: production
-      # Commit della build, mostrato nella scheda Salute (ADR044).
-      # Sul server: GIT_COMMIT=$(git rev-parse --short HEAD) docker compose ... build
-      args:
-        GIT_COMMIT: ${GIT_COMMIT:-}
-    container_name: vehicle-service
-    deploy:
-      resources:
-        limits:
-          cpus: '0.50'
-          memory: 512M
-        reservations:
-          cpus: '0.10'
-          memory: 128M
-    restart: unless-stopped
-    depends_on:
-      postgres:
-        condition: service_healthy
-    environment:
-      NODE_ENV: production
-      SERVICE_NAME: EDG Vehicle Service
-      PORT: 3003
-      DB_HOST: postgres
-      DB_PORT: 5432
-      DB_NAME: edg_vehicles
-      DB_USER: ${POSTGRES_VEHICLE_USER}
-      DB_PASSWORD: ${POSTGRES_VEHICLE_PASSWORD}
-      DB_SSL: 'false'
-      GATEWAY_SECRET: ${GATEWAY_SECRET}
-      LOG_SERVICE_URL: http://log-service:4000
-      LOG_API_KEY_SECRET: ${LOG_API_KEY_SECRET}
-      EMAIL_SERVICE_URL: http://email-service:3002
-      UPLOAD_PATH: /uploads/vehicles
-      TZ: Europe/Rome
-      CRON_RUN_ON_START: 'false' # produzione: niente esecuzione cron forzata all'avvio
-    volumes:
-      - vehicle-uploads:/uploads/vehicles
-    expose:
-      - '3003'
-    labels:
-      - 'traefik.enable=false'
-    networks:
-      - internal
-    healthcheck:
-      test: ['CMD-SHELL', 'wget --no-verbose --tries=1 --spider http://localhost:3003/health || exit 1']
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 40s
 
   # ===========================================================================
   # SYSTEM SERVICE (gestione operativa: operatori, anagrafiche partner/cliente/
@@ -585,8 +524,6 @@ services:
     depends_on:
       auth-service:
         condition: service_healthy
-      vehicle-service:
-        condition: service_healthy
       system-service:
         condition: service_healthy
       log-service:
@@ -595,7 +532,6 @@ services:
       NODE_ENV: production
       PORT: 8080
       AUTH_SERVICE_URL: http://auth-service:3001
-      VEHICLE_SERVICE_URL: http://vehicle-service:3003
       SYSTEM_SERVICE_URL: http://system-service:3004
       LOG_SERVICE_URL: http://log-service:4000
       FRONTEND_PRO_URL: http://host.docker.internal:5173
@@ -662,8 +598,6 @@ services:
     depends_on:
       auth-service:
         condition: service_healthy
-      vehicle-service:
-        condition: service_healthy
       system-service:
         condition: service_healthy
       log-service:
@@ -672,7 +606,6 @@ services:
       NODE_ENV: production
       PORT: 8080
       AUTH_SERVICE_URL: http://auth-service:3001
-      VEHICLE_SERVICE_URL: http://vehicle-service:3003
       SYSTEM_SERVICE_URL: http://system-service:3004
       LOG_SERVICE_URL: http://log-service:4000
       FRONTEND_PRO_URL: http://host.docker.internal:5173
@@ -750,6 +683,4 @@ volumes:
   postgres-data:
     driver: local
   redis-data:
-    driver: local
-  vehicle-uploads:
     driver: local
