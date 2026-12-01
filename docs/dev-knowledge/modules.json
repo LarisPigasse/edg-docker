@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-11-30",
+  "lastUpdated": "2026-12-01",
   "modules": {
     "auth-service": {
       "status": "stable",
@@ -148,8 +148,8 @@
     },
     "vigilo-service": {
       "status": "review",
-      "notes": "ADR122-123: generatore della demo per 4 settori (km/ore, stagione), job in background, email solo nell'app. Jest 377/377, prove-5 ok su tutti i settori. Da committare.",
-      "lastUpdated": "2026-11-30"
+      "notes": "ADR125: GET /piattaforma/libreria (libreria per EDG Pro, uso senza demo), tipi di fornitore root in /piattaforma/fornitori/tipi. Jest 386/386, prove-7a 37/37. Da committare.",
+      "lastUpdated": "2026-12-01"
     },
     "app-frontend (vigilo)": {
       "status": "review",
@@ -167,9 +167,9 @@
       "lastUpdated": "2026-11-04"
     },
     "pro-frontend (gestione moduli e Vigilo, ADR117)": {
-      "status": "in-progress",
-      "notes": "Fasi 1-6 fatte e provate (ADR124: scheda del tenant /sistema/tenant/:id, menu alleggerito, Riquadro in @edg/ui). Fase 6 da committare. Prossima: fase 7 libreria in sola lettura.",
-      "lastUpdated": "2026-11-30"
+      "status": "review",
+      "notes": "Fasi 1-7 fatte e provate (ADR125: SISTEMA › Librerie, libreria di Vigilo in sola lettura, tipi di fornitore sotto /piattaforma). Fase 7 da committare. Piano ADR117 concluso.",
+      "lastUpdated": "2026-12-01"
     }
   }
 }

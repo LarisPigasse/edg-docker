@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-11-30",
+  "lastUpdated": "2026-12-01",
   "lessons": [
     {
       "id": "L001",
@@ -729,6 +729,15 @@
       "title": "File temporanei fuori dai repository: nelle cartelle collegate non si cancella",
       "problem": "Una tsconfig di verifica e uno script di lettura della libreria creati dentro edg-system ed edg-docker non si potevano togliere: rm risponde \"Operation not permitted\" finché l'utente non concede la cancellazione.",
       "solution": "Creare i file temporanei in $HOME, fuori da mnt/. La tsconfig di verifica con percorsi assoluti (extends, baseUrl, paths, include e types [\"<radice>/node_modules/vite/client\"]) funziona da lì. Gli script ts-node che importano i sorgenti devono invece stare nel progetto: usarli solo se la cancellazione è già concessa."
+    },
+    {
+      "id": "L082",
+      "date": "2026-12-01",
+      "category": "strumenti",
+      "severity": "low",
+      "title": "Strumenti dev-knowledge: caricare lo schema prima di chiamarli (non validano)",
+      "problem": "log-architecture-decision chiamato quando era ancora \"deferred\" (schema non caricato) è partito senza argomenti e ha registrato un ADR125 vuoto (solo id, data e stato). Il server non controlla i campi obbligatori e non esiste un tool per correggere o togliere una ADR.",
+      "solution": "Caricare con ToolSearch log-architecture-decision, log-lesson-learned e update-module-status prima della prima chiamata. Se una voce vuota è già stata scritta: toglierla a mano da decisions.json con device_bash (sostituzione esatta del blocco, JSON riletto per controllo) e poi registrarla di nuovo, che riprende lo stesso numero."
     }
   ]
 }

@@ -12,12 +12,21 @@
 
 ### Punto di ripartenza (2026-11-30) — leggere per primo
 
+#### Stato al 2026-12-01 (gestione della piattaforma, fase 7 — ADR125): PIANO ADR117 CONCLUSO
+- **Fase 7 FATTA e verificata, da committare** (fase 6 già committata). vigilo-service ricostruito; nessuna migrazione; gateway non toccati.
+- **vigilo-service**: `GET /piattaforma/libreria` (personale EDG con `sistema.tenant`): settori con numeri, voci per tipo con settori (preselezionata o no), parole pronte (`frasiControllo` + `domini/libreria/libreria.presenta.ts`), "in uso presso N tenant" esclusi i demo (`impostazioni.demo`). `/piattaforma/libreria/modelli` resta per l'attivazione.
+- **Tipi di fornitore (7d)**: gestione root in `/piattaforma/fornitori/tipi` (fuori dall'uso); `GET /fornitori/tipi` solo attivi per tutti; vecchie scritture tolte.
+- **pro-frontend**: SISTEMA › **Librerie** (`/sistema/librerie[/:modulo]`, permesso `sistema.tenant`, root e admin EDG) dal registro `components/module-library`; contenuto Vigilo in `module-library/vigilo/` (settori filtro, ricerca, schede per tipo, `TabellaControlli`, `PannelloVoce`). `module-admin`: una gestione è una finestra (Panel) o una pagina (href); Vigilo ha "Libreria" anche nel catalogo. `@edg/ui`: icona `BookOpen`.
+- **Verifiche**: Jest 386/386; `strumenti/prove/libreria/prove-7a.js` 37/37 sui due gateway (root e admin EDG 200, cliente 403, nessun uso in Redis dalle rotte /piattaforma); tsc e lint puliti; a video 1440/1024/470 come root (admin EDG provato solo sul backend: la voce usa lo stesso permesso di Tenant).
+- **L082**: caricare lo schema dei tool dev-knowledge prima di chiamarli (un ADR vuoto è stato tolto a mano).
+- **Prossimo argomento: da scegliere con l'utente.** Rimandati ancora aperti: esportazione PDF della libreria; filtri dei Logs a 470 px; esportazioni PDF/CSV nel browser; da ADR117 l'admin del cliente vedrà i suoi log in app-frontend.
+
 #### Stato al 2026-11-30, sera (gestione della piattaforma, fase 6 — ADR124)
 - **Fase 6 FATTA e verificata, da committare** (fasi 4-5 già committate). auth-service ricostruito; nessuna migrazione.
 - **Scheda del tenant** `/sistema/tenant/:id` (nome cliccabile o voce Scheda): intestazione con stato, tipo, cliente, settore, lingua, chi lo segue; "Vedi come il cliente", menu ⋮ (Modifica, Moduli, segno demo per root). Riquadri in `components/tenant/scheda/`: Moduli, Uso (32 giorni), Demo, Account, Accessi assistiti (ultimi 8). Menu della riga ridotto a Scheda, Moduli, Accesso assistito, Modifica, Elimina.
 - auth-service: `GET /auth/assistenza?tenantId=`; `prove/dati/prove-6a.js` 12/12 sui due gateway. Account legge `?tenantId=`.
 - `Riquadro` ora in `@edg/ui` (layout/riquadro); `app-frontend/.../vigilo/components/Riquadro.tsx` lo riesporta.
-- **Prossimo: fase 7** libreria in sola lettura in pro-frontend (ADR117). Proporla prima di implementare.
+- **Fase 7 fatta il 2026-12-01** (vedi sopra).
 
 #### Stato al 2026-11-30 (gestione della piattaforma, fase 5 — ADR123)
 - **Fase 5 FATTA e verificata; fasi 4 e 5 da committare** (messaggi proposti in chat). vigilo-service ricostruito; nessuna migrazione nuova.
@@ -103,6 +112,7 @@
 - Tabelle (regola generale dell'utente, 2026-11-16): **l'intestazione di una colonna segue l'allineamento dei suoi valori**, quindi le colonne di numeri sono a destra per intero. In @edg/ui la Table lo fa da sé (`align` della colonna, o `className: 'text-right'`; `table/allineamento.ts`); nei PDF `PdfColumn.align` per exportTableToPdf e `rightAligned` per exportReportToPdf.
 - Spazio verticale (regola generale dell'utente, 2026-11-19): **quando è possibile, evitare di occupare spazio verticale per limitare le barre di scorrimento**: campi su più colonne (es. Nuova stima su tre colonne con gli Extra nelle colonne libere), titoli e pulsanti sulla stessa riga, spiegazioni brevi sotto i campi, grafici alti al massimo una frazione della finestra.
 - Non inserire mai le password dell'utente: se serve, si collega lui nel browser.
+- Mai l'email vera dell'utente negli script e nelle prove: email generiche (`root.prova@expressdeliverygroup.com`, `prova.Xb@esempio.it`).
 - Script nei container: file JS compresso gzip+base64 (`strumenti/comando.sh`), eseguito con exec-in-container senza virgolette esterne (passa da cmd di Windows); `require` con percorso assoluto `/app/node_modules/...`; container `auth-service` per le prove con token (JWT firmati con `JWT_SECRET`, issuer `edg-auth-service`), `vigilo-service` per `pg`. Migrazioni di vigilo-service: `npx sequelize db:migrate` nel container; migrazioni SQL di auth-service: `mysql -uroot -p$MYSQL_ROOT_PASSWORD edg_auth` nel container auth-mysql (via file).
 - L054: negli update di massa di Sequelize su modelli con validatori di riga serve `validate: false`.
 - Browser del pannello: gli screenshot possono restare indietro o bloccarsi, verificare dal DOM con javascript_tool; i download si intercettano sovrascrivendo `EventTarget.prototype.dispatchEvent` e `URL.createObjectURL`; reimpostare `resize_window` a `desktop` alla fine.
@@ -300,4 +310,4 @@ verificata dal vivo e committata in edg-docker ed edg-system.
 - Verifiche a video: app-frontend in Vite su `http://localhost:5174` (se la porta è occupata, chiudere il Vite precedente); il pannello del browser chiede `request_access` (once) a ogni caricamento; `resize_window` 1440×900 per le prove, poi `desktop`. Col pannello nascosto le animazioni restano ferme (L060).
 - Dati di Vigilo sul tenant EDG (id 1): azzerati il 2026-10-15 (backup `daily/2026-10-15_1734`; script di azzeramento in L061), **riavviati il 2026-10-19** con Base + Autotrasporto e due veicoli di prova (vedi il paragrafo iniziale).
 - Stati dell'interfaccia che i dati non mostrano (prima dell'avvio, Dashboard vuota, passo Fatto): si provano alterando nel browser le risposte di `fetch` (`/me`, `/dashboard`, `/avvio`; il POST si intercetta senza inviarlo) e navigando con `history.pushState` + `popstate`, poi si ricarica la pagina (L064).
-- Controllo `tsc` dei frontend: config temporanea `config/typescript/tsconfig.verify.json` nell'app (vedi il Punto di ripartenza) con `paths` verso `packages/ui/src`, `packages/ui/src/explorer` e `packages/auth/src` (i link dei workspace non si risolvono dal VM), poi cancellarla. Modifiche ai file: conservare CRLF/LF (L050).
+- Controllo `tsc` dei frontend: config temporanea **fuori dai repository**, in `$HOME` (L081), con percorsi assoluti: `extends` verso `apps/<app>/config/typescript/tsconfig.app.json`, `baseUrl`, `include` di `apps/<app>/src`, `types` `["<radice>/node_modules/vite/client"]` e `paths` verso `packages/ui/src` e `packages/auth/src`. Nelle cartelle collegate non si cancella senza il permesso dell'utente.

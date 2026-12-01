@@ -31,7 +31,7 @@ export function presentaTipo(t: TipoFornitore, conUso = false) {
   };
 }
 
-/** Gli attivi per tutti; per root anche i disattivati, con quanti fornitori li usano in tutti i tenant */
+/** Gli attivi per chi usa Vigilo; per la gestione di root (da EDG Pro) anche i disattivati, con quanti fornitori li usano in tutti i tenant */
 export async function elencaTipi(root: boolean) {
   const tipi = await TipoFornitore.findAll({
     where: root ? {} : { attivo: true },

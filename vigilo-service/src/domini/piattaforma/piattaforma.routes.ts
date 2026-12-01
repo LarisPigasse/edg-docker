@@ -4,6 +4,7 @@
 // Il gateway non le conta come uso del modulo (nonUso: /piattaforma).
 //
 //   GET    /piattaforma/libreria/modelli       settori della libreria, per l'attivazione (ADR087)
+//   GET    /piattaforma/libreria               la libreria intera in sola lettura, con l'uso presso i tenant (fase 7)
 //   GET    /piattaforma/tenant/:idTenant/dati  riepilogo — personale EDG con sistema.tenant (root e admin EDG)
 //   DELETE /piattaforma/tenant/:idTenant/dati  elimina   — solo root; corpo { modo: 'tutto'|'dati', conferma: idTenant }
 //   GET    /piattaforma/tenant/:idTenant/demo   demo: com'è stata creata, lavoro in corso, settori (ADR117 fase 4)
@@ -11,6 +12,8 @@
 //   PATCH  /piattaforma/tenant/:idTenant/demo/email  riaccende le email per { ore } (0 = solo nell'app) — solo root
 // La conferma ripete l'id del tenant: una chiamata sbagliata non cancella niente.
 // Mai in accesso assistito, mai il tenant di sistema (servizio).
+// La gestione dei tipi di fornitore (/piattaforma/fornitori/tipi, solo root)
+// sta con il suo dominio, in fornitori/tipi.routes.ts.
 // =============================================================================
 import { Router, Request, Response, NextFunction } from 'express';
 import Joi from 'joi';
@@ -21,7 +24,7 @@ import { ValidationError } from '../../core/utils/errors';
 import { forbidden, successResponse } from '../../core/utils/response';
 import { PARAMETRI } from '../../core/parametri';
 import { creaDemo, riaccendiEmail, statoDemo } from '../demo/demo.service';
-import { settoriDellaLibreria } from '../libreria/libreria.service';
+import { libreriaPerEdg, settoriDellaLibreria } from '../libreria/libreria.service';
 import { eliminaDatiTenant, riepilogoDati } from './piattaforma.service';
 import { MODI_ELIMINAZIONE, type ModoEliminazione } from './tabelle';
 
@@ -57,6 +60,10 @@ export const piattaformaRoutes = Router();
 
 piattaformaRoutes.get('/piattaforma/libreria/modelli', personaleEdgTenant, async (_req: Request, res: Response) => {
   successResponse(res, await settoriDellaLibreria());
+});
+
+piattaformaRoutes.get('/piattaforma/libreria', personaleEdgTenant, async (_req: Request, res: Response) => {
+  successResponse(res, await libreriaPerEdg());
 });
 
 piattaformaRoutes.get('/piattaforma/tenant/:idTenant/dati', personaleEdgTenant, validateParams(paramTenant), async (req: Request, res: Response) => {

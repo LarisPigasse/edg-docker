@@ -24,6 +24,8 @@ All'inizio di una nuova conversazione: `cp docs/dev-knowledge/strumenti/w.py ~/w
     la finestra Moduli; alla fine eliminarlo da SISTEMA › Tenant)
     `prove-4a.js` (fase 4a: segno "tenant demo", solo root, sui due gateway; lascia il Tenant Demo Edg segnato come demo),
     `prove-6a.js` (fase 6a: accessi assistiti filtrati per tenant, sui due gateway, solo letture)
+  - `libreria/prove-7a.js` fase 7 (ADR125), nel container auth-service, DOPO la ricostruzione di vigilo-service: libreria per EDG Pro
+    (numeri, testi, permessi), tipi di fornitore sotto /piattaforma (crea, disattiva ed elimina "Prova 7a"), nessun uso in Redis
   - `aa4/codice.js` codice d'ingresso di un'assistenza di prova (`node /tmp/codice.js 9`), `aa4/prove.js`, `aa5/prove.js`
   - `b9c`, `f0`, `f1`, `csv` prove dei rispettivi blocchi
   - `b10b/simula.js` e `ripristina.js` simulano/ripristinano un aggiornamento della libreria
