@@ -738,6 +738,15 @@
       "title": "Strumenti dev-knowledge: caricare lo schema prima di chiamarli (non validano)",
       "problem": "log-architecture-decision chiamato quando era ancora \"deferred\" (schema non caricato) è partito senza argomenti e ha registrato un ADR125 vuoto (solo id, data e stato). Il server non controlla i campi obbligatori e non esiste un tool per correggere o togliere una ADR.",
       "solution": "Caricare con ToolSearch log-architecture-decision, log-lesson-learned e update-module-status prima della prima chiamata. Se una voce vuota è già stata scritta: toglierla a mano da decisions.json con device_bash (sostituzione esatta del blocco, JSON riletto per controllo) e poi registrarla di nuovo, che riprende lo stesso numero."
+    },
+    {
+      "id": "L083",
+      "date": "2026-12-01",
+      "category": "ui-components",
+      "severity": "medium",
+      "title": "Tailwind 4: fra due classi della stessa proprietà vince l'ordine del CSS, non del codice",
+      "problem": "Con un cn() che si limita a unire le stringhe, 'text-text-placeholder' + error && 'text-text-error' lasciava vincere il placeholder: nel CSS generato le utility della stessa proprietà sono in ordine alfabetico (error < link < placeholder < primary). Così il rosso dell'errore, il grigio dei disabilitati e varie classi passate da fuori non si vedevano, e nelle app servivano i \"!\".",
+      "solution": "cn() con tailwind-merge (ADR127): vince l'ultima classe scritta. Prima di cambiare il modo di unire le classi, confrontare con l'ordine vero delle regole nel CSS (letto dal browser con document.styleSheets) ogni coppia che cambierebbe: strumenti/ui/analisi.js. Nei componenti ancora a stringhe template (Button...) il problema resta: lì serve ancora il \"!\"."
     }
   ]
 }

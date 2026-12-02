@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-01",
+  "lastUpdated": "2026-12-02",
   "modules": {
     "auth-service": {
       "status": "stable",
@@ -78,8 +78,8 @@
     },
     "@edg/ui (packages/ui)": {
       "status": "stable",
-      "notes": "ADR080: focus-visible Button/Tabs, Stepper leggibile, DatePicker con Invio, label collegata; Tabs con sfumatura 32px e scheda in vista (useScrollEdges). Da valutare: focus-visible altrove.",
-      "lastUpdated": "2026-10-19"
+      "notes": "ADR128: varianti dark: sulla classe .dark (@custom-variant), footer del Sheet con gap-2 e colonna inversa su telefono. Revisione in corso: vedi 'revisione UI @edg/ui'.",
+      "lastUpdated": "2026-12-02"
     },
     "@edg/auth (packages/auth)": {
       "status": "stable",
@@ -113,8 +113,8 @@
     },
     "revisione UI @edg/ui": {
       "status": "in-progress",
-      "notes": "Blocco 1 (token colore action/surface/text, ADR013) fatto. Aperti: blocco 2 coerenza API (scale size, varianti Button, className assente in 18/56) e blocco 3 struttura showcase e barrel.",
-      "lastUpdated": "2026-08-31"
+      "notes": "Blocchi 1 (ADR013) e 2 (ADR127) fatti. In attesa per scelta dell'utente (2026-12-02): cn nei componenti a stringhe template (Button...), blocco 3 showcase e barrel.",
+      "lastUpdated": "2026-12-02"
     },
     "system-service": {
       "status": "stable",
@@ -148,18 +148,18 @@
     },
     "vigilo-service": {
       "status": "stable",
-      "notes": "Fino ad ADR125 committato: demo per 4 settori, libreria per EDG Pro (/piattaforma/libreria), tipi di fornitore root sotto /piattaforma. Jest 386/386.",
-      "lastUpdated": "2026-12-01"
+      "notes": "ADR128: capacità effettive in assistenza in sola lettura (contesto e /me senza write/config), modificabile/eliminabile coerenti; Jest 389/389. Produzione: compose prod da allineare.",
+      "lastUpdated": "2026-12-02"
     },
     "app-frontend (vigilo)": {
-      "status": "review",
-      "notes": "Stima costi su tre colonne, gestione categorie e controlli in Configurazione, Dashboard › Analisi (Da valutare, Soglie). Prossimo: pro-frontend per i moduli e Vigilo.",
-      "lastUpdated": "2026-11-24"
+      "status": "stable",
+      "notes": "ADR128: in sola lettura nessun pulsante che modifica (provato su tutte le pagine); scadenza chiusa, migliaia col punto, nota Documenti su touch.",
+      "lastUpdated": "2026-12-02"
     },
     "api-gateway": {
       "status": "stable",
-      "notes": "ADR118: accessi ai moduli in log-service (registroUso dopo requireModule, Redis uso:*, pausa 32 min, coda verso log-service, x-edg-sfondo escluso). 17/17 su entrambi i gateway.",
-      "lastUpdated": "2026-11-25"
+      "notes": "2026-12-02: tolto il frontend edg (5175); /api sconosciuto → 404 JSON (prima giro infinito Vite↔gateway). Ricostruiti e verificati dal vivo entrambi i gateway.",
+      "lastUpdated": "2026-12-02"
     },
     "Accesso assistito (auth-service, gateway, @edg/auth, app/pro-frontend)": {
       "status": "stable",

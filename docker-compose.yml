@@ -646,7 +646,6 @@ services:
       LOG_SERVICE_URL: http://log-service:4000
       FRONTEND_PRO_URL: http://host.docker.internal:5173
       FRONTEND_APP_URL: http://host.docker.internal:5174
-      FRONTEND_EDG_URL: http://host.docker.internal:5175
 
       # JWT Secret
       JWT_SECRET: ${JWT_SECRET}
@@ -655,12 +654,11 @@ services:
       GATEWAY_SECRET: ${GATEWAY_SECRET}
 
       # CORS Origins
-      CORS_ORIGINS: http://localhost:5173,http://localhost:5174,http://localhost:5175,http://pro.edg.local,http://app.edg.local,http://edg.edg.local
+      CORS_ORIGINS: http://localhost:5173,http://localhost:5174,http://pro.edg.local,http://app.edg.local
 
       # Subdomains Configuration
       FRONTEND_PRO_SUBDOMAINS: pro.edg.local,pro.edgdominio.com
       FRONTEND_APP_SUBDOMAINS: app.edg.local,app.edgdominio.com
-      FRONTEND_EDG_SUBDOMAINS: edg.edg.local,edg.edgdominio.com
 
       # Redis
       REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
@@ -744,7 +742,6 @@ services:
       LOG_SERVICE_URL: http://log-service:4000
       FRONTEND_PRO_URL: http://host.docker.internal:5173
       FRONTEND_APP_URL: http://host.docker.internal:5174
-      FRONTEND_EDG_URL: http://host.docker.internal:5175
 
       # JWT Secret (IDENTICO a gateway-1)
       JWT_SECRET: ${JWT_SECRET}
@@ -753,12 +750,11 @@ services:
       GATEWAY_SECRET: ${GATEWAY_SECRET}
 
       # CORS Origins
-      CORS_ORIGINS: http://localhost:5173,http://localhost:5174,http://localhost:5175,http://pro.edg.local,http://app.edg.local,http://edg.edg.local
+      CORS_ORIGINS: http://localhost:5173,http://localhost:5174,http://pro.edg.local,http://app.edg.local
 
       # Subdomains Configuration
       FRONTEND_PRO_SUBDOMAINS: pro.edg.local,pro.edgdominio.com
       FRONTEND_APP_SUBDOMAINS: app.edg.local,app.edgdominio.com
-      FRONTEND_EDG_SUBDOMAINS: edg.edg.local,edg.edgdominio.com
 
       # Redis
       REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
@@ -830,8 +826,8 @@ volumes:
 #        ┌────────────────────────┼─────────────────────────┐
 #        │                        │                         │
 #   ┌────▼─────┐         ┌────────▼────────┐      ┌────────▼────────┐
-#   │Auth Svc  │◄────────┤  Email Service  │      │   3 Frontends   │
-#   │  :3001   │         │     :3002       │      │ :5173/:5174/:5175│
+#   │Auth Svc  │◄────────┤  Email Service  │      │   2 Frontends   │
+#   │  :3001   │         │     :3002       │      │ :5173/:5174      │
 #   └────┬─────┘         └─────────────────┘      └─────────────────┘
 #        │                                                   │
 #   ┌────▼─────┐                                    ┌───────▼───────┐
@@ -876,7 +872,6 @@ volumes:
 # • Traefik Dashboard:        http://localhost:8888/dashboard/
 # • Pro Frontend (direct):    http://localhost:5173
 # • App Frontend (direct):    http://localhost:5174
-# • EDG Frontend (direct):    http://localhost:5175
 # • Email Service (internal): http://email-service:3002
 # • MySQL:                    localhost:3306
 # • MongoDB:                  localhost:27017

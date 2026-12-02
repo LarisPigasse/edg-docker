@@ -12,12 +12,26 @@
 
 ### Punto di ripartenza (2026-11-30) — leggere per primo
 
+#### Stato al 2026-12-02 (passata di correzioni e assistenza in sola lettura — ADR128)
+- **Fatto e verificato, da committare** (edg-system ed edg-docker; vigilo-service già ricostruito dall'utente). Produzione **non ancora**: l'utente lo dirà; allora si fanno insieme i punti "Da fare INSIEME" della sezione 2.
+- Sola lettura: vigilo-service calcola le **capacità effettive** (`capacitaEffettive`, senza write e config in assistenza) per contesto e `/me`; in Vigilo `useSolaLettura()` nasconde le azioni restanti; Configurazione e pannello dei destinatari in lettura. Provato dal vivo in assistenza su tutte le pagine.
+- Chiusi anche: variante `dark:` sulla classe `.dark`, footer del Sheet con `gap-2`, scadenza chiusa, migliaia col punto, nota dei Documenti su telefono, lint di moduleApi.
+- Gateway (2026-12-02, da ricostruire): tolto il frontend `edg`; un `/api/...` sconosciuto risponde 404 invece di girare all'infinito fra gateway e Vite.
+- **In attesa** (scelta dell'utente): `cn()` nei componenti a stringhe template, blocco 3 di @edg/ui, rimandi estetici della sezione 2.
+
+#### Stato al 2026-12-01, mezzogiorno (revisione @edg/ui, blocco 2 — ADR127, L083)
+- **Fatto e verificato, da committare** (solo edg-system, più strumenti in edg-docker). tailwind-merge 3.7 installato dall'utente in @edg/ui.
+- `types.ts`: `Misura` e `Tono`; tipi XSize/XVariant come Extract (stessi nomi); UserAvatar `danger`; via `size` da Tabs. `className` su 10 componenti. `cn()` in `utils/classi.ts` con tailwind-merge configurato sul tema (ombre, animazioni, classi tipografiche, leading). Sheet con `size` (sm…3xl): i 20 Sheet delle app lo usano, niente più `w-full!`.
+- Analisi prima del cambio (`strumenti/ui/`): 29 punti cambiano, tutti voluti (colori d'errore e disabilitati che prima non si vedevano, classi passate da fuori). Tolto `w-32` ignorato sul campo € della Stima.
+- Verificato a video EDG Pro e Vigilo (larghezze dei Sheet identiche, nessun errore in console).
+- **Aperti** sulla revisione UI: `cn()` nei componenti a stringhe template (Button, UserAvatar, QuickLink, azioni, layout custom; lì restano 4 `!`), poi il **blocco 3** (struttura dello showcase e del barrel). Proporli prima di implementare.
+
 #### Stato al 2026-12-01, tarda mattinata (dismissione di vehicle-service — ADR126)
 - **Fatto e verificato, da committare** (in edg-docker l'utente ha già eseguito `git rm` di vehicle-service e asset-frontend). Ricostruiti log-service, backup-service e i due gateway; postgres ricreato (`POSTGRES_DB: edg_system`).
 - vehicle-service tolto da compose (dev e prod), gateway, log-service (salute, processo, modulo), backup-service (archivio dei file dei veicoli), `deploy-package.ps1`, `.env.production`; in pro-frontend tolto il gruppo "Veicoli" dal catalogo dei permessi. `DROP DATABASE edg_vehicles` e `DROP ROLE vehicle_user` eseguiti: restano edg_system ed edg_vigilo.
 - Cartelle eliminate dall'utente: pro-frontend, app-frontend, edg-frontend (repository propri su GitHub; in pro-frontend c'erano 13 modifiche non committate, perse per scelta). In edg-docker resta forse una cartella `app-frontend` vuota (bloccata al momento della cancellazione): si può togliere a mano. Nel `.env` locale le righe `POSTGRES_VEHICLE_*` non servono più.
 - **La "migrazione dei moduli pro-frontend -> edg-system" è chiusa senza migrare** (accounts e system già rifatti, vehicles sostituito da Vigilo). Chiude ADR011.
-- **Prossimo: revisione di @edg/ui, blocco 2** (coerenza delle API: scale delle misure, varianti di Button, className assente in 18 componenti su 56). Proporla prima di implementare.
+- Revisione di @edg/ui, blocco 2: fatta (vedi sopra, ADR127).
 
 #### Stato al 2026-12-01 (gestione della piattaforma, fase 7 — ADR125): PIANO ADR117 CONCLUSO
 - **Fase 7 FATTA e verificata, da committare** (fase 6 già committata). vigilo-service ricostruito; nessuna migrazione; gateway non toccati.
@@ -159,10 +173,10 @@ verificata dal vivo e committata in edg-docker ed edg-system.
 
 **Da fare INSIEME all'utente (segnalati il 2026-12-01, ADR126):**
 - `docker-compose.prod.yml` non contiene **vigilo-service** né il volume `vigilo-uploads` (né il suo montaggio in backup-service); `deploy-package.ps1` non include system-service, vigilo-service e backup-service. Da allineare prima del primo deploy.
-- Il gateway conosce ancora il frontend **`edg`** (porta 5175, `FRONTEND_EDG_URL`, `FRONTENDS.edg` in `gateway.js`), che era `edg-frontend`, ora eliminato.
+- Frontend **`edg`** (5175) tolto dal gateway e dal compose di sviluppo il 2026-12-02; in `docker-compose.prod.yml` restano `FRONTEND_EDG_*` (ora ignorate) e i frontend puntano ancora a `host.docker.internal:5173/5174`: sistemare quando l'utente spiega com'è fatto il server.
+- Sul server di produzione il database **`edg_vehicles`** (modulo veicoli pubblicato l'estate 2026) **si può eliminare**: non è mai stato usato e Vigilo lo sostituisce (detto dall'utente il 2026-12-02). Lì `postgres/init` non riparte (volume già pieno): `edg_vigilo` e il suo utente vanno creati a mano.
 
 **Per la revisione globale di pro-frontend e app-frontend (fine Vigilo)** — criterio deciso il 2026-10-26: subito ciò che tocca correttezza/sicurezza, il codice appena scritto o uno schema che si propagherebbe; qui aspetto, coerenza fra app, altri moduli
-- @edg/ui `Sheet`: su telefono i pulsanti del footer sono in colonna senza spazio fra loro (`space-x-2` vale solo in riga): usare `gap-2`.
 - @edg/ui `Sheet`: all'apertura il fuoco va sul primo campo con il testo selezionato (es. orario nel pannello Regole degli avvisi); su telefono apre la tastiera.
 - Vigilo, I miei avvisi: "Segna tutti come letti" segna tutto anche con un filtro attivo (come la campanella): decidere se limitarlo agli avvisi filtrati.
 - Pannello della scadenza: modificando "Avvisi a" si vedono insieme due coppie di pulsanti (Annulla/Conferma di Registra e Annulla/Salva dei destinatari): valutare se chiudere le azioni mentre si modificano i destinatari.
@@ -170,27 +184,20 @@ verificata dal vivo e committata in edg-docker ed edg-system.
 - Documenti: anteprima dentro l'app (pannello per immagini e PDF) al posto della nuova scheda; quota totale per cliente (es. 1 GB).
 - Email di Vigilo: intestazione `List-Unsubscribe` (+ `List-Unsubscribe-Post` a un clic) per il pulsante "Annulla iscrizione" di Gmail, rimandata a B8d-4 (ADR098): richiede le intestazioni in email-service e una rotta POST a un clic.
 - vigilo-service: `PATCH /scadenze/:id` scrive l'audit `vigilo.scadenza.modificata` anche quando non cambia niente (diff vuoto); valutare di saltarlo come fanno le impostazioni degli avvisi.
-- Pannello di una scadenza **chiusa**: in testa resta lo stato di prima ("tra 4 giorni · 1 nov" in verde) invece di "Chiusa il … (eseguita)"; restano Carica dei documenti e Modifica di "Avvisi a", che su una chiusa non servono.
 - @edg/ui `Badge`: `rounded-full` di base, oltre gli 8 px della regola (in Vigilo si passa `className='rounded-lg'`); da decidere per tutte le app.
 - Pannello Sheet di @edg/ui visto nel browser di Claude: con la pagina in background (`visibilityState: hidden`) l'animazione d'uscita resta sospesa e il pannello sembra aperto; non è un difetto dell'app, ma ricordarlo nelle prove.
 - Storico, dettagli della manodopera: "dipendente 1,5 h" in minuscolo dentro la frase; valutare "Dipendente" o "un dipendente". La colonna Dettagli a 800 px scorre di lato: valutare l'a capo.
-- Importi: `euro()` di `utils/manodopera.ts` (storico, manodopera) non mette il punto delle migliaia a quattro cifre ("1492,00 €"): usare la stessa formattazione di `utils/resoconti.ts` (useGrouping 'always').
-- pro-frontend, lint: errore preesistente in `features/sistema/api/moduleApi.ts` (`_ignored` assegnata e non usata, riga 47).
-- Assistenza in sola lettura (ADR106): nascondere pagina per pagina i pulsanti che modificano con `useSolaLettura()` (oggi si vedono e, premuti, danno il messaggio "In assistenza puoi solo guardare").
 - Accessi dell'assistenza EDG: anche il personale EDG con ruolo admin vede la voce nel menu di EDG App (ruoli globali) con la pagina vuota; valutare di nasconderla nel tenant di sistema.
 - vigilo-service: il messaggio generico di "non trovato" dice "Documento non trovato/a": accordare il genere (es. parametro maschile/femminile in NotFoundError).
-- Gateway, solo sviluppo: una richiesta con `Host: localhost` su un percorso sconosciuto (es. `/api/auth/...`) finisce nel proxy dei frontend, va su pro-frontend e torna al gateway all'infinito; in produzione Traefik smista per dominio. Valutare un 404 per `/api/*` non dichiarati.
 - Aggiornamenti della libreria (B10b): il toast copre il pulsante a destra del piede del Sheet per qualche secondo; valutare la posizione dei toast quando un pannello è aperto.
 - Segnalazioni (B9c): l'avviso all'ufficio nasce dopo il commit; un ritiro nello stesso istante può arrivare prima che l'avviso esista, che così resta da leggere: rarissimo, valutare un controllo dello stato al momento di creare l'avviso.
 - Rifornimenti (ADR109): il dettaglio del fornitore ("Registrazioni") non elenca i rifornimenti che lo citano, anche se ne conta l'uso; valutare una sezione "Rifornimenti".
 - Rifornimenti: consumo in l/h mai visto con dati veri (nessuna macchina con contatore a ore nei dati demo).
 - Spese e consumi: "Per soggetto" conta in "Registrazioni" anche i rifornimenti; il confronto con l'anno prima dei camion è alto solo perché i rifornimenti demo coprono 14 mesi.
-- @edg/ui e app: le varianti `dark:` di Tailwind seguono la preferenza del sistema operativo, non il tema dell'app (classe `.dark`, nessun `@custom-variant dark`): Alert, Input e typography.css le usano. Decidere se aggiungere `@custom-variant dark (&:where(.dark, .dark *))` in globals.css (e controllare dove cambierebbe l'aspetto) o usare solo i token.
 - **Telemetria dei veicoli** (quando sarà scelto il fornitore, discussione del 2026-11-16): connettore separato che porta le letture (fonte `telematica`, una al giorno per contatore e giorno, idempotente; frequenza come parametro, es. 1 giorno da 1 a 32); valore del contatore "in tempo reale" senza riga di storico per ogni messaggio; letture telematiche non eliminabili; avviso di freschezza (nessun dato da N giorni, parametro); scheda Contatori con grafico dell'uso per settimana/mese (barre, media del mezzo e della categoria), proiezione tratteggiata fino alla prossima scadenza a km con la data stimata, linea dei totali come seconda vista, filtro per fonte nell'elenco. Con la telemetria anche, nell'Andamento dei costi, il grafico **costo per km mese per mese** con la media della categoria tratteggiata (km per mese dalle letture; servizio).
 - Correzione dei km di una registrazione confermata (oggi impossibile: la lettura della registrazione non si elimina e la registrazione non si corregge): voce "Correggi i km" per l'ufficio, che aggiorna la lettura, ricalcola la successiva e lascia traccia.
 - Controlli non seguiti, fase 2 (ADR110): azione "Non seguire più per questo soggetto" nel pannello di una scadenza; togliere un controllo già nel passo "Scadenze" del nuovo soggetto.
 - Dashboard: a 1024 e 1440 px "Esporta PDF" va a capo sotto i filtri di Da fare (mancano circa 41 px); se serve, etichetta corta "PDF".
-- Documenti: su telefono la nota dice ancora "trascinali qui", che lì non vale.
 - TimePicker: posizionamento sopra/sotto e clic dentro i pannelli non provati a video (in Vigilo non è usato).
 
 

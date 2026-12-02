@@ -47,7 +47,7 @@ function presentaRiga(s: StimaCosti, ctx: Contesto, nomi: NomiAutori) {
     salvataIl: s.createdAt,
     salvataDa: nomeAutore(nomi, s.creatoDa),
     /** Può eliminarla chi la guarda: l'ha salvata lui o ha write */
-    eliminabile: s.creatoDa === ctx.utente.id || ctx.capacita.write,
+    eliminabile: !ctx.solaLettura && (s.creatoDa === ctx.utente.id || ctx.capacita.write),
   };
 }
 

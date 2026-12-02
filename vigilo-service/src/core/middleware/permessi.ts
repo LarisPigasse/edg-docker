@@ -33,6 +33,20 @@ export function capacitaDi(permessi: readonly string[]): Capacitas {
   return c;
 }
 
+/** Accesso assistito in sola lettura (ADR106): si guarda come il cliente, senza modificare */
+export const inSolaLettura = (utente: { assistenza?: { modo: string } | null }): boolean => utente.assistenza?.modo === 'assistenza';
+
+/**
+ * Le capacita' con cui l'utente agisce ora: in sola lettura write e config si
+ * spengono (le scritture le respinge comunque il gateway), cosi' i segni
+ * "modificabile" delle risposte e il profilo di GET /me dicono il vero e
+ * l'interfaccia nasconde le azioni. read, costi e own restano: si vede tutto.
+ */
+export function capacitaEffettive(utente: { permissions: readonly string[]; assistenza?: { modo: string } | null }): Capacitas {
+  const c = capacitaDi(utente.permissions);
+  return inSolaLettura(utente) ? { ...c, write: false, config: false } : c;
+}
+
 /** Almeno una capacita' di Vigilo (chi non ne ha non vede il modulo, ADR061) */
 export const usaVigilo = (c: Capacitas): boolean => CAPACITA.some(a => c[a]);
 

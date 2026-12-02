@@ -65,7 +65,7 @@ export function presentaRifornimento(r: Rifornimento, ctx: Contesto, nomi: NomiA
     /** Chi l'ha registrato (revisione 2026-11-12); null se il nome non si è letto */
     registratoDa: nomeAutore(nomi, r.creatoDa),
     /** Può correggerlo ed eliminarlo chi chiede */
-    modificabile: ctx.capacita.write || mio,
+    modificabile: !ctx.solaLettura && (ctx.capacita.write || mio),
     creatoIl: r.createdAt,
   };
 }

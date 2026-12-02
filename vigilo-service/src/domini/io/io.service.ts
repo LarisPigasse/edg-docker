@@ -3,7 +3,7 @@
 // =============================================================================
 import { Op } from 'sequelize';
 import type { GatewayUser } from '../../core/middleware/auth';
-import { capacitaDi, usaVigilo, type Capacitas } from '../../core/middleware/permessi';
+import { capacitaEffettive, usaVigilo, type Capacitas } from '../../core/middleware/permessi';
 import { ImpostazioniTenant, Soggetto } from '../modelli';
 import { puoAvviare, type ChiPrepara } from '../avvio/preparazione';
 import { preparazioneDelTenant } from '../avvio/preparazione.service';
@@ -32,7 +32,8 @@ export interface ProfiloVigilo {
 /** Profilo per GET /me: capacita', avvio del tenant, persona collegata */
 export async function profilo(user: GatewayUser): Promise<ProfiloVigilo> {
   const idTenant = user.tenantId!;
-  const capacita = capacitaDi(user.permissions);
+  // effettive: in accesso assistito in sola lettura senza write e config (ADR106)
+  const capacita = capacitaEffettive(user);
 
   const [impostazioni, persona, preparazione] = await Promise.all([
     ImpostazioniTenant.findByPk(idTenant, { attributes: ['idTenant', 'avviatoIl', 'interventi'] }),

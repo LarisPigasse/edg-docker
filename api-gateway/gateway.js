@@ -105,11 +105,6 @@ const FRONTENDS = {
     subdomains: (process.env.FRONTEND_APP_SUBDOMAINS || 'app.edg.local').split(','),
     name: 'App',
   },
-  edg: {
-    url: process.env.FRONTEND_EDG_URL || 'http://edg-frontend:5175',
-    subdomains: (process.env.FRONTEND_EDG_SUBDOMAINS || 'edg.edg.local').split(','),
-    name: 'EDG',
-  },
 };
 
 // =============================================================================
@@ -239,7 +234,6 @@ app.get('/health', (req, res) => {
       frontends: {
         pro: FRONTENDS.pro.url,
         app: FRONTENDS.app.url,
-        edg: FRONTENDS.edg.url,
       },
     },
     cors: {
@@ -435,6 +429,14 @@ const frontendProxy = createProxyMiddleware({
         `);
     }
   },
+});
+
+// Un percorso /api che nessun servizio gestisce risponde 404 qui: proseguendo
+// verso il frontend, in sviluppo il proxy di Vite lo rimanderebbe al gateway
+// all'infinito (in produzione Traefik smista per dominio, ma la risposta è la
+// stessa). Le rotte dei servizi sono montate prima da mountServiceRoutes.
+app.use('/api', (req, res) => {
+  res.status(404).json({ success: false, message: 'Risorsa non trovata' });
 });
 
 app.use(frontendProxy);

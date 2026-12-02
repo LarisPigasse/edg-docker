@@ -7,13 +7,16 @@
 import type { Request } from 'express';
 import type { Giorno } from '../regole';
 import type { GatewayUser } from './middleware/auth';
-import { capacitaDi, type Capacitas } from './middleware/permessi';
+import { capacitaEffettive, inSolaLettura, type Capacitas } from './middleware/permessi';
 import { oggiInItalia } from './utils/oggi';
 
 export interface Contesto {
   idTenant: number;
   utente: GatewayUser;
+  /** Effettive: in accesso assistito in sola lettura senza write e config */
   capacita: Capacitas;
+  /** Accesso assistito in sola lettura (ADR106): nessuna azione, nemmeno sulle proprie cose */
+  solaLettura?: boolean;
   oggi: Giorno;
   /**
    * Lettura in sottofondo (intestazione x-edg-sfondo: 1, es. i conteggi della
@@ -32,7 +35,8 @@ export function contestoDi(req: Request): Contesto {
   return {
     idTenant: utente.tenantId!,
     utente,
-    capacita: capacitaDi(utente.permissions),
+    capacita: capacitaEffettive(utente),
+    solaLettura: inSolaLettura(utente),
     oggi: oggiInItalia(),
     sfondo: req.headers['x-edg-sfondo'] === '1',
   };
