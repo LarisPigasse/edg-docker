@@ -1170,6 +1170,24 @@
       "decision": "vigilo-service: in caricaAllegato una foto (image/*) con nome da macchina (nomeDaMacchina: solo cifre, IMG_/PXL_/DSC/Screenshot/WhatsApp, image (1)) prende il nome \"<che cosa> · foto del 3 dic 2026, 10.58.jpg\" (nomeFoto, ora italiana, punto al posto dei due punti per Windows, progressivo \" 2\" nello stesso minuto); che cosa = titolo della scadenza (anche per una sua registrazione), nome e identificativo del soggetto, voce del rifornimento. I nomi scelti da persone e i PDF restano. app-frontend: PannelloRegistrazione (components/registrazione), aperto dal clic su una riga dello storico: dati su due colonne, costi solo con vigilo.costi, Documenti con entita 'registrazione'; si aggiungono documenti con write o, per l'addetto, sulle sue (soloTuoi), mai in sola lettura né su una respinta. Storico: Scadenza, Che cosa e Dettagli vanno a capo, Dettagli nascosta sotto md.",
       "rationale": "Il nome lo decide il servizio perché sa a cosa appartiene la foto e vale per tutti i caricamenti, senza toccare i nomi dati dalle persone. Il pannello è un componente unico, riusabile per le registrazioni del fornitore; aggiungere documenti dopo copre il caso più comune (fattura in ritardo). Test Jest sulle regole pure del nome.",
       "status": "accepted"
+    },
+    {
+      "id": "ADR131",
+      "date": "2026-12-03",
+      "title": "Tabelle a schede sul telefono (Table di @edg/ui), solo sotto md e solo dove la pagina lo chiede",
+      "context": "Vigilo si usa anche dal telefono fuori ufficio e le tabelle sul telefono scorrono di lato e si leggono male; dove ci sono riquadri invece funziona. Vincolo dell'utente: sul PC non deve cambiare niente.",
+      "decision": "TableColumn ha `scheda` ('titolo' | 'stato' | 'riga' | 'dettaglio' | 'nascosta') e `inScheda(item)` (per non mostrare i \"—\"). Sotto 768 px (useMediaQuery '(max-width: 767.98px)') una Table con almeno una colonna `scheda` si disegna come elenco di schede: titolo in alto (va a capo anche se la cella tronca), stato sotto a tutta larghezza, righe separate da ·, dettagli su due colonne con l'intestazione; stesso onRowClick (anche da tastiera), stesso menu Azioni e Dati tecnici per root. Senza `scheda` o sopra md nulla cambia. useMediaQuery parte già dal valore vero (niente salto da tabella a schede). Applicata a Scadenze, Soggetti, Fornitori e Storico del soggetto.",
+      "rationale": "Una soluzione sola nel componente invece di 11 tabelle rifatte a mano: ogni pagina aggiunge solo i ruoli delle colonne, riusabile da EDG Pro e dai moduli futuri. La condizione doppia (larghezza e scelta della pagina) garantisce che il PC e le altre tabelle restino identici: verificato a 1024 e 768 px su tutte e quattro (stesse colonne e righe), a 375 px schede senza scorrimento laterale e clic sul pannello.",
+      "status": "accepted"
+    },
+    {
+      "id": "ADR132",
+      "date": "2026-12-03",
+      "title": "Telefono: niente tastiera all'apertura dei pannelli e bersagli da dito (pointer: coarse), PC invariato",
+      "context": "Seguito di ADR131. Sul telefono Radix porta il fuoco sul primo campo di Modal e Sheet e la tastiera copre il pannello; pulsanti, segmenti, menu ⋮, icone dei documenti e X del pannello erano 16-38 px, piccoli per il dito. Vincolo: sul PC non cambia niente.",
+      "decision": "fuocoSenzaTastiera (utils/fuoco.ts in @edg/ui) su onOpenAutoFocus di Modal e Sheet: con pointer: coarse il fuoco va al pannello, non al primo campo; con mouse resta Radix. Variante Tailwind pointer-coarse: Button min-h-12, ActionMenu trigger size-11 e voci py-3, X dello Sheet p-3.5 (icona nello stesso punto), in Vigilo segmenti di ordinamento h-12, SceltaAzione e BarraVista h-11, RigaDocumento Scarica/Elimina p-3.5 e nome py-2.5; autoFocus del nome fornitore solo con pointer: fine. I campi numerici avevano già inputMode. Restano piccoli i radio (con l'etichetta toccabile) e i link testuali (Correggi, Altri dettagli).",
+      "rationale": "La condizione è il tipo di puntatore, non la larghezza: un PC stretto resta come prima, un tablet o telefono ha bersagli da dito. Verificato: con mouse a 1156 px segmenti 34, Conferma 38, Scarica 28, X 16 px e fuoco come prima; con il dito a 375 px tutti i bersagli dei pannelli ≥ 40-48 px e fuoco sul pannello.",
+      "status": "accepted"
     }
   ]
 }

@@ -16,6 +16,7 @@
 - **Fatto e provato dall'utente dal telefono, da committare.** Criterio: le pagine "da campo" devono andare bene sul telefono, quelle "da ufficio" solo non rompersi; le tabelle da campo diventeranno schede (idea: modalità a schede in @edg/ui Table, da proporre).
 - Foto ridotte nel browser prima dell'invio (riduciImmagine in @edg/ui, 2048 px, qualità 0,8; parametri VIGILO_FOTO_*). Nome delle foto dal contenuto ("Foratura · foto del 3 dic 2026, 10.58.jpg"). Storico del soggetto: a capo, clic → PannelloRegistrazione con i documenti (si aggiungono anche dopo).
 - Prove dal telefono: `$env:VITE_HMR='off'; npm run dev` in app-frontend (senza connessione di Vite, che al ritorno dalla fotocamera ricaricava la pagina; plugin che chiude le richieste ws del client, altrimenti ECONNRESET fa cadere il server). Telefono sulla stessa Wi-Fi: http://<IP del PC>:5174.
+- Tabelle da campo a schede sul telefono (ADR131: `scheda`/`inScheda` nelle colonne di Table) in Scadenze, Soggetti, Fornitori, Storico; con il dito niente tastiera all'apertura dei pannelli e bersagli ≥ 44-48 px (ADR132, `pointer-coarse:`). Sul PC invariato (verificato).
 - Idee aperte: "Rinomina" di un documento; bozza della registrazione salvata sul telefono se Android chiude la scheda durante la fotocamera (solo se succede con l'app compilata); PannelloRegistrazione anche nelle registrazioni del fornitore; telefono a 375 px nelle prove.
 
 #### Stato al 2026-12-02 (passata di correzioni e assistenza in sola lettura — ADR128)
@@ -183,7 +184,6 @@ verificata dal vivo e committata in edg-docker ed edg-system.
 - Sul server di produzione il database **`edg_vehicles`** (modulo veicoli pubblicato l'estate 2026) **si può eliminare**: non è mai stato usato e Vigilo lo sostituisce (detto dall'utente il 2026-12-02). Lì `postgres/init` non riparte (volume già pieno): `edg_vigilo` e il suo utente vanno creati a mano.
 
 **Per la revisione globale di pro-frontend e app-frontend (fine Vigilo)** — criterio deciso il 2026-10-26: subito ciò che tocca correttezza/sicurezza, il codice appena scritto o uno schema che si propagherebbe; qui aspetto, coerenza fra app, altri moduli
-- @edg/ui `Sheet`: all'apertura il fuoco va sul primo campo con il testo selezionato (es. orario nel pannello Regole degli avvisi); su telefono apre la tastiera.
 - Vigilo, I miei avvisi: "Segna tutti come letti" segna tutto anche con un filtro attivo (come la campanella): decidere se limitarlo agli avvisi filtrati.
 - Pannello della scadenza: modificando "Avvisi a" si vedono insieme due coppie di pulsanti (Annulla/Conferma di Registra e Annulla/Salva dei destinatari): valutare se chiudere le azioni mentre si modificano i destinatari.
 - Registrazioni: il messaggio d'errore dei dati obbligatori mancanti usa le chiavi ("Mancano: allegato, importo"): parole per l'utente (l'interfaccia lo previene, ma arriva da chi usa l'API).
