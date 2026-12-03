@@ -31,8 +31,13 @@ function parametro(nome: string, l: Limiti): number {
 export const LIMITI = {
   /** Riepilogo dell'uso di un tenant (fase 2, ADR117): giorni guardati; la richiesta può chiederne altri dentro i limiti */
   usoGiorni: { predefinito: 32, min: 1, max: 256 },
+  /** Attività del tenant (ADR133): righe al massimo in un'esportazione PDF/CSV */
+  attivitaEsporta: { predefinito: 16384, min: 1024, max: 65536 },
+  /** Attività del tenant: righe per pagina chieste dal frontend (l'esportazione legge a pagine piene) */
+  attivitaRighe: { predefinito: 32, min: 8, max: 1024 },
 } as const satisfies Record<string, Limiti>;
 
 export const PARAMETRI = {
   usoGiorni: parametro('LOG_USO_GIORNI', LIMITI.usoGiorni),
+  attivitaEsporta: parametro('LOG_ATTIVITA_ESPORTA', LIMITI.attivitaEsporta),
 } as const;

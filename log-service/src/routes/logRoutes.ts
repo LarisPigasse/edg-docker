@@ -5,6 +5,7 @@ import { requireAuth } from "../middleware/auth";
 import { requirePermission } from "../middleware/rbac";
 import * as logController from "../controllers/logController";
 import * as usoController from "../controllers/usoController";
+import * as attivitaController from "../controllers/attivitaController";
 
 const router = express.Router();
 
@@ -24,5 +25,10 @@ router.get("/utenti", requireAuth, requirePermission('sistema', 'logs'), logCont
 // Uso della piattaforma per tenant (fase 2, ADR117): stesso permesso dei log
 router.get("/uso", requireAuth, requirePermission('sistema', 'logs'), usoController.usoTenant);
 router.get("/uso/tenant", requireAuth, requirePermission('sistema', 'logs'), usoController.usoDeiTenant);
+
+// Attività del proprio spazio per l'amministratore del cliente (EDG App, ADR133):
+// il tenant è quello del token, solo una lista ammessa di eventi
+router.get("/attivita", requireAuth, requirePermission('account', 'attivita'), attivitaController.attivitaDelTenant);
+router.get("/attivita/persone", requireAuth, requirePermission('account', 'attivita'), attivitaController.personeDelTenant);
 
 export default router;

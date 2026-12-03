@@ -12,6 +12,11 @@
 
 ### Punto di ripartenza (2026-11-30) — leggere per primo
 
+#### Stato al 2026-12-03, pomeriggio (Attività del cliente in EDG App — ADR133)
+- **Fatto e provato, da committare** (edg-system ed edg-docker). Migrazione `auth-service/migrations/2026-12-03-account-attivita.sql` già eseguita in locale; **in produzione va eseguita** con il deploy (lista "Alla pubblicazione").
+- Pagina "Attività" (menu utente, permesso account.attivita, admin del cliente): modifiche, accessi, ingressi dell'assistenza EDG; niente consultazioni, IP e browser (scelta dell'utente, privacy dei lavoratori); filtri, schede sul telefono, esportazione PDF/CSV. Filtro per modulo (solo con più di un modulo). Prova: `strumenti/prove/attivita/prove-1.js` (52/52).
+- Idee aperte: fase 4 facoltativa "che cosa è cambiato" (diff con i nomi dei campi in parole); alcuni testi di vigilo-service poco naturali ("Esecuzione positivo registrata", stati come "in-servizio → dismesso").
+
 #### Stato al 2026-12-03 (Vigilo dal telefono — ADR129, ADR130)
 - **Fatto e provato dall'utente dal telefono, da committare.** Criterio: le pagine "da campo" devono andare bene sul telefono, quelle "da ufficio" solo non rompersi; le tabelle da campo diventeranno schede (idea: modalità a schede in @edg/ui Table, da proporre).
 - Foto ridotte nel browser prima dell'invio (riduciImmagine in @edg/ui, 2048 px, qualità 0,8; parametri VIGILO_FOTO_*). Nome delle foto dal contenuto ("Foratura · foto del 3 dic 2026, 10.58.jpg"). Storico del soggetto: a capo, clic → PannelloRegistrazione con i documenti (si aggiungono anche dopo).
@@ -208,6 +213,7 @@ verificata dal vivo e committata in edg-docker ed edg-system.
 
 
 **Alla pubblicazione in produzione**
+- Sul server, una volta: migrazione `auth-service/migrations/2026-12-03-account-attivita.sql` (permesso account.attivita all'admin, ADR133).
 - Copia dei backup **fuori sede e cifrata** (idea: rclone verso hosting Aruba o storage a oggetti), conservazione definitiva (oggi 2/1/1), **prova di ripristino** vera.
 - Monitor esterno della piattaforma (serve approvazione della direzione).
 - `CRON_RUN_ON_START: 'false'` in produzione (auth-service).

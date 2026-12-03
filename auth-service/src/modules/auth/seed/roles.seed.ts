@@ -41,6 +41,7 @@ const DEFAULT_ROLES: RoleDefinition[] = [
       'sistema.assistenza', // ADR085: accesso assistito (vale solo nel tenant di sistema)
       'sistema.logs', // Fase 1 log: tutti i log (log-service lo vuole con systemTenant, ADR051)
       'account.assistenze', // AA5: il cliente vede gli accessi dell'assistenza EDG
+      'account.attivita', // ADR133: il cliente vede le attività del suo spazio (modifiche, accessi, assistenza)
       'vigilo.*', // ADR084: tutto Vigilo (configurazione, dati, costi)
     ],
   },

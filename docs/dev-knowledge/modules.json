@@ -8,8 +8,8 @@
     },
     "log-service": {
       "status": "stable",
-      "notes": "Fase 1 log, 1b: campo modulo (dallo scrivente o servizio→modulo, config/moduli.ts), filtro modulo/piattaforma, Cerca come testo, filtri solo testuali. 22/22 su 2 gateway.",
-      "lastUpdated": "2026-11-24"
+      "notes": "ADR133: /api/log/attivita e /attivita/persone per l'admin del cliente (tenant dal token, lista ammessa, testi per il cliente), prova 46/46. Da ricostruire per \"Ingresso\".",
+      "lastUpdated": "2026-12-03"
     },
     "email-service": {
       "status": "stable",
@@ -87,9 +87,9 @@
       "lastUpdated": "2026-10-19"
     },
     "app-frontend (edg-system)": {
-      "status": "in-progress",
-      "notes": "ADR096: pagina della piattaforma /avvisi (avvisi di tutti i moduli + preferenze per modulo), core/notifications a struttura standard, \"Tutti gli avvisi\" in fondo alla campanella.",
-      "lastUpdated": "2026-10-26"
+      "status": "stable",
+      "notes": "ADR133: pagina Attività (core/attivita) nel menu utente dell'admin del cliente, filtri, schede sul telefono, esportazione PDF/CSV.",
+      "lastUpdated": "2026-12-03"
     },
     "pro-frontend (edg-system)": {
       "status": "in-progress",
