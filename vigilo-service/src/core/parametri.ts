@@ -45,6 +45,10 @@ export const LIMITI_PIATTAFORMA = {
   attesaModificaMs: { predefinito: 4096, min: 1024, max: 16384 },
   /** Dimensione massima di un documento caricato (MB, B9a) */
   allegatoMb: { predefinito: 16, min: 1, max: 64 },
+  /** Foto ridotte nel browser prima dell'invio: lato lungo massimo (px; un A4 resta leggibile) */
+  fotoLatoPx: { predefinito: 2048, min: 1024, max: 4096 },
+  /** Foto ridotte: qualità JPEG in percentuale */
+  fotoQualitaPercento: { predefinito: 80, min: 50, max: 96 },
   /** Uso minimo nel periodo per mostrare il costo per km (B10c) */
   sogliaKm: { predefinito: 512, min: 64, max: 4096 },
   /** Uso minimo nel periodo per mostrare il costo per ora (B10c) */
@@ -71,6 +75,8 @@ export const PARAMETRI = {
   lotto: parametro('VIGILO_LOTTO', LIMITI_PIATTAFORMA.lotto),
   attesaModificaMs: parametro('VIGILO_ATTESA_MODIFICA_MS', LIMITI_PIATTAFORMA.attesaModificaMs),
   allegatoMb: parametro('VIGILO_ALLEGATO_MB', LIMITI_PIATTAFORMA.allegatoMb),
+  fotoLatoPx: parametro('VIGILO_FOTO_LATO_PX', LIMITI_PIATTAFORMA.fotoLatoPx),
+  fotoQualitaPercento: parametro('VIGILO_FOTO_QUALITA_PERCENTO', LIMITI_PIATTAFORMA.fotoQualitaPercento),
   sogliaKm: parametro('VIGILO_SOGLIA_KM', LIMITI_PIATTAFORMA.sogliaKm),
   sogliaOre: parametro('VIGILO_SOGLIA_ORE', LIMITI_PIATTAFORMA.sogliaOre),
   esportaRighe: parametro('VIGILO_ESPORTA_RIGHE', LIMITI_PIATTAFORMA.esportaRighe),

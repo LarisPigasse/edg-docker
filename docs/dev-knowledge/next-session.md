@@ -12,6 +12,12 @@
 
 ### Punto di ripartenza (2026-11-30) — leggere per primo
 
+#### Stato al 2026-12-03 (Vigilo dal telefono — ADR129, ADR130)
+- **Fatto e provato dall'utente dal telefono, da committare.** Criterio: le pagine "da campo" devono andare bene sul telefono, quelle "da ufficio" solo non rompersi; le tabelle da campo diventeranno schede (idea: modalità a schede in @edg/ui Table, da proporre).
+- Foto ridotte nel browser prima dell'invio (riduciImmagine in @edg/ui, 2048 px, qualità 0,8; parametri VIGILO_FOTO_*). Nome delle foto dal contenuto ("Foratura · foto del 3 dic 2026, 10.58.jpg"). Storico del soggetto: a capo, clic → PannelloRegistrazione con i documenti (si aggiungono anche dopo).
+- Prove dal telefono: `$env:VITE_HMR='off'; npm run dev` in app-frontend (senza connessione di Vite, che al ritorno dalla fotocamera ricaricava la pagina; plugin che chiude le richieste ws del client, altrimenti ECONNRESET fa cadere il server). Telefono sulla stessa Wi-Fi: http://<IP del PC>:5174.
+- Idee aperte: "Rinomina" di un documento; bozza della registrazione salvata sul telefono se Android chiude la scheda durante la fotocamera (solo se succede con l'app compilata); PannelloRegistrazione anche nelle registrazioni del fornitore; telefono a 375 px nelle prove.
+
 #### Stato al 2026-12-02 (passata di correzioni e assistenza in sola lettura — ADR128)
 - **Fatto e verificato, da committare** (edg-system ed edg-docker; vigilo-service già ricostruito dall'utente). Produzione **non ancora**: l'utente lo dirà; allora si fanno insieme i punti "Da fare INSIEME" della sezione 2.
 - Sola lettura: vigilo-service calcola le **capacità effettive** (`capacitaEffettive`, senza write e config in assistenza) per contesto e `/me`; in Vigilo `useSolaLettura()` nasconde le azioni restanti; Configurazione e pannello dei destinatari in lettura. Provato dal vivo in assistenza su tutte le pagine.

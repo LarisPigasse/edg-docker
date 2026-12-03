@@ -71,6 +71,36 @@ export function nomePulito(nome: string, tipo: TipoAllegato): string {
   return conEstensione.slice(0, LIMITI_ALLEGATI.nomeFile - est.length) + est;
 }
 
+/**
+ * Un nome dato da una macchina e non da una persona: la fotocamera (solo
+ * cifre), la galleria (IMG_…, PXL_…, DSC…, Screenshot…, WhatsApp IMG-…-WA…)
+ * o "image (1)". Questi si rinominano con il loro contenuto (nomeFoto).
+ */
+export function nomeDaMacchina(nome: string): boolean {
+  const base = (nome.split(/[\\/]/).pop() ?? '').replace(/\.[a-z0-9]{1,8}$/i, '').trim();
+  if (!base) return true;
+  return /^(?:img|pxl|dsc[nf]?|dcim|mvimg|photo|foto|image|immagine|screenshot|scan|wp)?[\s_\-.]*[(\d][\d\s_\-.()~]*(?:[_\-.](?:wa|mp|hdr|portrait|night|burst\w*|cover|edited|original)\d*[\s_\-.()~\d]*)*$/i.test(base);
+}
+
+const QUANDO_FOTO = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Rome' });
+
+/** "3 dic 2026, 10.58" (ora italiana; il punto perché Windows non accetta i due punti nei nomi) */
+export function quandoFoto(d: Date): string {
+  const p = Object.fromEntries(QUANDO_FOTO.formatToParts(d).map(x => [x.type, x.value]));
+  return `${p.day} ${p.month} ${p.year}, ${p.hour}.${p.minute}`;
+}
+
+/**
+ * Il nome di una foto dal suo contenuto: "Foratura · foto del 3 dic 2026,
+ * 10.58.jpg" (senza contenuto "Foto del …"); dal secondo nello stesso minuto
+ * " 2", " 3"… (progressivo = 1 per il primo).
+ */
+export function nomeFoto(cosa: string | null, quando: Date, estensione: string, progressivo = 1): string {
+  const titolo = (cosa ?? '').replace(/\s+/g, ' ').trim();
+  const corpo = `${titolo ? `${titolo} · foto` : 'Foto'} del ${quandoFoto(quando)}${progressivo > 1 ? ` ${progressivo}` : ''}`;
+  return `${corpo}.${estensione}`;
+}
+
 /** Content-Disposition con il nome in UTF-8 (RFC 6266) e un ripiego ASCII */
 export function intestazioneNome(nome: string, inLinea: boolean): string {
   const ripiego = nome.normalize('NFKD').replace(/[^\x20-\x7e]/g, '_').replace(/["\\]/g, '_');

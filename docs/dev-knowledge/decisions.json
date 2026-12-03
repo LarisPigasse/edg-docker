@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-02",
+  "lastUpdated": "2026-12-03",
   "decisions": [
     {
       "id": "ADR001",
@@ -1151,6 +1151,24 @@
       "context": "Prima della messa in produzione l'utente ha chiesto una sola passata sui rimandi che toccano la correttezza vista dall'utente, mettendo in attesa il resto (cn nei componenti a stringhe template, blocco 3 di @edg/ui, rimandi estetici). Il punto principale: in assistenza in sola lettura (ADR106) i pulsanti che modificano si vedevano e, premuti, davano \"In assistenza puoi solo guardare\".",
       "decision": "1) vigilo-service: capacitaEffettive(utente) in core/middleware/permessi.ts toglie write e config quando assistenza.modo === 'assistenza'; la usano il contesto (ctx.capacita, ctx.solaLettura) e /me, così il frontend riceve già le capacità vere; modificabile dei rifornimenti ed eliminabile delle stime tengono conto di solaLettura (test solaLettura.test.ts, Jest 389/389). 2) app-frontend Vigilo: useSolaLettura() di @edg/auth nasconde le azioni che non dipendono dalle capacità (Rifornimento/Segnala un guasto, Salva della stima, costo reale, preferenze degli avvisi, azioni della scadenza); Configurazione: \"Aggiungi dalla libreria\" solo con config, PannelloDestinatariControllo con prop modificabile (frase e Chiudi in lettura); Dashboard conta \"da confermare\" anche in assistenza. 3) Altre correzioni: @custom-variant dark sulla classe .dark in @edg/ui; Sheet footer con gap-2 e colonna inversa su telefono; scadenza chiusa mostra \"Chiusa · motivo\" senza Carica documenti e Modifica destinatari; migliaia sempre col punto (testoEuro, useGrouping 'always') negli importi e nelle misure; nota dei Documenti senza \"trascinali qui\" su touch (pointer: fine); lint di moduleApi in pro-frontend.",
       "rationale": "Calcolare le capacità effettive nel servizio tiene una sola fonte di verità: il backend già rifiutava le scritture, ora lo dichiara anche al frontend, che nasconde i pulsanti senza duplicare regole; useSolaLettura serve solo dove l'azione dipende dalla proprietà (own) o non da una capacità. Le altre correzioni sono piccole, a basso rischio e visibili al cliente, quindi valgono la candela prima della produzione; il resto resta in attesa per non allargare il perimetro.",
+      "status": "accepted"
+    },
+    {
+      "id": "ADR129",
+      "date": "2026-12-02",
+      "title": "Foto ridotte nel browser prima dell'invio (come WhatsApp), parametri dalla piattaforma",
+      "context": "Vigilo si usa anche dal telefono fuori ufficio (registrazioni, guasti, rifornimenti): una foto del telefono pesa 3-6 MB, lenta da caricare con rete debole e pesante su disco e backup. I documenti stanno nel filesystem (volume vigilo-uploads, <tenant>/<uuid>), nel database solo la scheda. Nelle prove dal telefono è emerso anche che il server di sviluppo di Vite ricarica la pagina al ritorno dalla fotocamera (connessione HMR caduta), interrompendo il caricamento: solo sviluppo.",
+      "decision": "riduciImmagine in @edg/ui (utils/immagini.ts): solo immagini (JPEG, PNG, WebP, HEIC), lato lungo entro un massimo, mai ingrandite, sfondo bianco, JPEG con qualità data; un HEIC leggibile diventa JPEG; se il risultato non pesa meno o il browser non legge l'immagine resta l'originale. Vigilo la applica in caricaAllegato (api/allegati.ts), unico punto di tutti i caricamenti; i parametri arrivano con l'elenco dei documenti (limiti.foto) da vigilo-service: VIGILO_FOTO_LATO_PX 2048 (1024-4096) e VIGILO_FOTO_QUALITA_PERCENTO 80 (50-96), con gli stessi predefiniti nel frontend finché non arrivano. Il controllo dei MB prima dell'invio salta le immagini (prima si riducono). Nessuna opzione \"originale\" per ora. In app-frontend VITE_HMR=off disattiva l'HMR per le prove dal telefono.",
+      "rationale": "Nel browser si risparmia la rete oltre al disco, senza dipendenze native sul server (sharp); un solo punto di aggancio copre tutti i flussi e la funzione è riusabile da altri moduli. 2048 px a qualità 0,8 tengono leggibile un A4 (scelta dell'utente). La regola \"mai peggio dell'originale\" garantisce che niente si rompa. Provata nel browser: 9,3 MB 4032x3024 → 833 KB 2048x1536 in circa 300 ms; PDF e file illeggibili restano originali.",
+      "status": "accepted"
+    },
+    {
+      "id": "ADR130",
+      "date": "2026-12-03",
+      "title": "Nome delle foto dal contenuto e pannello della registrazione con i suoi documenti",
+      "context": "Dal telefono le foto arrivano con nomi da macchina (17962908….jpg, PXL_…) che fuori dall'app non dicono niente. Nello storico del soggetto i dettagli lunghi non andavano a capo e non c'era modo di vedere una registrazione con le sue foto e fatture, né di aggiungerne dopo (la fattura che arriva più tardi).",
+      "decision": "vigilo-service: in caricaAllegato una foto (image/*) con nome da macchina (nomeDaMacchina: solo cifre, IMG_/PXL_/DSC/Screenshot/WhatsApp, image (1)) prende il nome \"<che cosa> · foto del 3 dic 2026, 10.58.jpg\" (nomeFoto, ora italiana, punto al posto dei due punti per Windows, progressivo \" 2\" nello stesso minuto); che cosa = titolo della scadenza (anche per una sua registrazione), nome e identificativo del soggetto, voce del rifornimento. I nomi scelti da persone e i PDF restano. app-frontend: PannelloRegistrazione (components/registrazione), aperto dal clic su una riga dello storico: dati su due colonne, costi solo con vigilo.costi, Documenti con entita 'registrazione'; si aggiungono documenti con write o, per l'addetto, sulle sue (soloTuoi), mai in sola lettura né su una respinta. Storico: Scadenza, Che cosa e Dettagli vanno a capo, Dettagli nascosta sotto md.",
+      "rationale": "Il nome lo decide il servizio perché sa a cosa appartiene la foto e vale per tutti i caricamenti, senza toccare i nomi dati dalle persone. Il pannello è un componente unico, riusabile per le registrazioni del fornitore; aggiungere documenti dopo copre il caso più comune (fattura in ritardo). Test Jest sulle regole pure del nome.",
       "status": "accepted"
     }
   ]

@@ -41,7 +41,9 @@ const elenco = Joi.object({
 
 allegatiRoutes.get('/allegati', richiedi('read', 'own'), validateQuery(elenco), async (req: Request, res: Response) => {
   const voci = await servizio.elencaAllegati(contestoDi(req), req.query.entita as EntitaAllegato, String(req.query.id));
-  successResponse(res, { voci, limiti: { mb: PARAMETRI.allegatoMb, perEntita: LIMITI_ALLEGATI.perEntita } });
+  // foto: come il browser riduce le immagini prima dell'invio (parametri della piattaforma)
+  const foto = { latoPx: PARAMETRI.fotoLatoPx, qualita: PARAMETRI.fotoQualitaPercento / 100 };
+  successResponse(res, { voci, limiti: { mb: PARAMETRI.allegatoMb, perEntita: LIMITI_ALLEGATI.perEntita, foto } });
 });
 
 allegatiRoutes.post('/allegati', richiedi('write', 'own'), async (req: Request, res: Response) => {

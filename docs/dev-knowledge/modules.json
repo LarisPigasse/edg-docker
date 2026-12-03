@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-02",
+  "lastUpdated": "2026-12-03",
   "modules": {
     "auth-service": {
       "status": "stable",
@@ -153,8 +153,8 @@
     },
     "app-frontend (vigilo)": {
       "status": "stable",
-      "notes": "ADR128: in sola lettura nessun pulsante che modifica (provato su tutte le pagine); scadenza chiusa, migliaia col punto, nota Documenti su touch.",
-      "lastUpdated": "2026-12-02"
+      "notes": "ADR129-130: foto ridotte prima dell'invio, storico con PannelloRegistrazione e documenti; provato dal telefono. Prossimo: tabelle da campo a schede.",
+      "lastUpdated": "2026-12-03"
     },
     "api-gateway": {
       "status": "stable",

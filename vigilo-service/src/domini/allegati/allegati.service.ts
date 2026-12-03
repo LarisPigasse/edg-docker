@@ -39,7 +39,7 @@ import { indirizziDi } from '../avvisi/email';
 import { Allegato, Controllo, Registrazione, Rifornimento, Scadenza, Soggetto } from '../modelli';
 import { NOMI_VOCI } from '../rifornimenti/rifornimenti';
 import { ENTITA_ALLEGATO, type EntitaAllegato } from '../valori';
-import { LIMITI_ALLEGATI, TIPI_ALLEGATO, byteMassimi, nomePulito, tipoDaFirma, type TipoAllegato } from './allegati';
+import { LIMITI_ALLEGATI, TIPI_ALLEGATO, byteMassimi, nomeDaMacchina, nomeFoto, nomePulito, tipoDaFirma, type TipoAllegato } from './allegati';
 
 const CARTELLA = path.resolve(process.env.VIGILO_ALLEGATI_DIR || '/app/uploads');
 const IN_ARRIVO = path.join(CARTELLA, '.in-arrivo');
@@ -88,6 +88,40 @@ async function idEntitaDi(ctx: Contesto, entita: EntitaAllegato, uuid: string, t
   }
   await verificaAmbito(ctx, idSoggetto, ETICHETTA_RISORSA[entita]);
   return id;
+}
+
+/** Di che cosa parla un documento: il titolo della scadenza (anche per una sua registrazione), il soggetto, la voce del rifornimento */
+async function cosaDi(idTenant: number, entita: EntitaAllegato, idEntita: number): Promise<string | null> {
+  const conControllo = { include: [{ model: Controllo, as: 'controllo', attributes: ['nome'] }], attributes: ['idScadenza', 'titolo'] };
+  const titolo = (s: Scadenza | null | undefined): string | null => (s ? s.titolo || s.controllo?.nome || null : null);
+  if (entita === 'scadenza') return titolo(await Scadenza.findOne({ where: { idTenant, idScadenza: idEntita }, ...conControllo }));
+  if (entita === 'registrazione') {
+    const r = await Registrazione.findOne({ where: { idTenant, idRegistrazione: idEntita }, attributes: ['idRegistrazione'], include: [{ model: Scadenza, as: 'scadenza', ...conControllo }] });
+    return titolo(r?.scadenza);
+  }
+  if (entita === 'soggetto') {
+    const s = await Soggetto.findOne({ where: { idTenant, idSoggetto: idEntita }, attributes: ['nome', 'identificativo'] });
+    return s ? [s.nome, s.identificativo].filter(Boolean).join(' ') : null;
+  }
+  const r = await Rifornimento.findOne({ where: { idTenant, idRifornimento: idEntita }, attributes: ['voce'] });
+  return r ? NOMI_VOCI[r.voce] : null;
+}
+
+/**
+ * Il nome da salvare: quello del file, ma una foto con un nome da macchina
+ * (fotocamera, galleria) prende il nome del suo contenuto e dell'ora
+ * (ADR130); con più foto nello stesso minuto, un progressivo.
+ */
+async function nomeDaSalvare(idTenant: number, entita: EntitaAllegato, idEntita: number, nome: string, tipo: TipoAllegato): Promise<string> {
+  if (!tipo.mime.startsWith('image/') || !nomeDaMacchina(nome)) return nomePulito(nome, tipo);
+  const cosa = await cosaDi(idTenant, entita, idEntita);
+  const quando = new Date();
+  const presi = new Set(
+    (await Allegato.findAll({ where: { idTenant, entita, idEntita }, attributes: ['nomeFile'] })).map(a => a.nomeFile)
+  );
+  let progressivo = 1;
+  while (progressivo < LIMITI_ALLEGATI.perEntita && presi.has(nomePulito(nomeFoto(cosa, quando, tipo.estensione, progressivo), tipo))) progressivo++;
+  return nomePulito(nomeFoto(cosa, quando, tipo.estensione, progressivo), tipo);
 }
 
 /** Il soggetto a cui appartiene un documento (per l'ambito dell'addetto) */
@@ -301,7 +335,7 @@ export async function caricaAllegato(ctx: Contesto, req: Request): Promise<VoceA
       idTenant: ctx.idTenant,
       entita,
       idEntita,
-      nomeFile: nomePulito(file.nome, tipo),
+      nomeFile: await nomeDaSalvare(ctx.idTenant, entita, idEntita, file.nome, tipo),
       percorso,
       tipoMime: tipo.mime,
       dimensione: file.byte,
