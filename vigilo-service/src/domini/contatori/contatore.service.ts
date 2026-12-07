@@ -14,6 +14,7 @@ import type { Contesto } from '../../core/contesto';
 import { trovaNelTenant } from '../../core/db/tenant';
 import { snapshot } from '../../core/services/logger';
 import { traccia } from '../../core/services/traccia';
+import { conSoggetto, misura, nomeContatore } from '../testiAttivita';
 import { ConflictError, ValidationError } from '../../core/utils/errors';
 import type { Pagina } from '../../core/utils/lista';
 import { confronta, letturaAnomala, usoGiornaliero, type Giorno } from '../../regole';
@@ -69,7 +70,7 @@ export async function aggiungiContatore(ctx: Contesto, uuidSoggetto: string, bod
   const s = await trovaNelTenant(Soggetto, 'uuidSoggetto', uuidSoggetto, ctx.idTenant, 'Soggetto');
   try {
     const c = await Contatore.create({ idTenant: ctx.idTenant, idSoggetto: s.idSoggetto, unita: body.unita, nome: body.nome?.trim() ?? '' });
-    traccia(ctx, 'vigilo.contatore.creato', `Contatore ${body.unita} aggiunto a ${s.nome}`, null, c);
+    traccia(ctx, 'vigilo.contatore.creato', conSoggetto(`${nomeContatore(body.unita)} aggiunto`, s.nome), null, c);
     return c.reload();
   } catch (e) {
     if ((e as { name?: string }).name === 'SequelizeUniqueConstraintError') throw new ConflictError('Il soggetto ha già un contatore con questa unità e questo nome');
@@ -82,7 +83,8 @@ export async function nuovaLettura(ctx: Contesto, uuidContatore: string, body: {
     const c = await trovaNelTenant(Contatore, 'uuidContatore', uuidContatore, ctx.idTenant, 'Contatore', { transaction });
     await verificaAmbito(ctx, c.idSoggetto, 'Contatore');
     const l = await registraLettura(ctx, c, { valore: body.valore, lettoIl: body.lettoIl ?? ctx.oggi, note: body.note }, transaction);
-    traccia(ctx, 'vigilo.lettura.registrata', `Lettura ${l.valore} ${c.unita}${l.anomala ? ' (anomala)' : ''}`, null, l);
+    const soggetto = (await Soggetto.findByPk(c.idSoggetto, { attributes: ['nome'], transaction }))?.nome;
+    traccia(ctx, 'vigilo.lettura.registrata', conSoggetto(`Lettura di ${misura(l.valore, c.unita)}${l.anomala ? ' (anomala)' : ''}`, soggetto), null, l);
     await c.reload({ transaction });
     return { lettura: await l.reload({ transaction }), contatore: c };
   });
@@ -125,7 +127,8 @@ export async function eliminaLettura(ctx: Contesto, uuidLettura: string): Promis
     await l.destroy({ transaction });
     await aggiornaContatore(c!, ctx.oggi, transaction);
     await ricalcolaScadenze({ idContatore: c!.idContatore }, ctx.oggi, transaction);
-    traccia(ctx, 'vigilo.lettura.eliminata', `Lettura ${prima?.valore} eliminata`, prima, null);
+    const soggetto = c?.idSoggetto ? (await Soggetto.findByPk(c.idSoggetto, { attributes: ['nome'], transaction }))?.nome : null;
+    traccia(ctx, 'vigilo.lettura.eliminata', conSoggetto(`Lettura di ${misura(Number(l.valore), c?.unita)} eliminata`, soggetto), prima, null);
     return c!.reload({ transaction });
   });
 }

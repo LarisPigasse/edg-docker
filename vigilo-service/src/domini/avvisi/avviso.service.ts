@@ -117,7 +117,15 @@ export async function segnaLetto(ctx: Contesto, uuidAvviso: string): Promise<boo
   return n > 0;
 }
 
-export async function segnaTuttiLetti(ctx: Contesto): Promise<number> {
-  const [n] = await Consegna.update({ stato: 'letto', lettoIl: new Date() }, { ...diMassa, where: { ...delUtente(ctx), stato: 'inviato' } });
+/** Tutti i miei avvisi da leggere come letti; con un tipo di soggetto solo quelli (il filtro della pagina, ADR134) */
+export async function segnaTuttiLetti(ctx: Contesto, tipo?: TipoSoggetto): Promise<number> {
+  const where: WhereOptions<Consegna> = { ...delUtente(ctx), stato: 'inviato' };
+  if (tipo) {
+    const ids = (await Consegna.findAll({ where, attributes: ['idConsegna'], include: inclusioni(tipo, false) })).map(c => c.idConsegna);
+    if (!ids.length) return 0;
+    const [n] = await Consegna.update({ stato: 'letto', lettoIl: new Date() }, { ...diMassa, where: { ...where, idConsegna: ids } });
+    return n;
+  }
+  const [n] = await Consegna.update({ stato: 'letto', lettoIl: new Date() }, { ...diMassa, where });
   return n;
 }

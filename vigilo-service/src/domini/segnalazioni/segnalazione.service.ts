@@ -18,6 +18,7 @@ import type { Contesto } from '../../core/contesto';
 import { trovaNelTenant } from '../../core/db/tenant';
 import { snapshot } from '../../core/services/logger';
 import { traccia } from '../../core/services/traccia';
+import { conSoggetto, titoloScadenza } from '../testiAttivita';
 import { ConflictError } from '../../core/utils/errors';
 import type { Giorno } from '../../regole';
 import { allegatiDi, collegaAllaRegistrazione, riportaSullaScadenza } from '../allegati/allegati.service';
@@ -35,7 +36,8 @@ export interface DatiSegnalazione {
   allegati?: string[];
 }
 
-const titoloDi = (s: Scadenza) => s.titolo || s.controllo?.nome || 'Scadenza';
+/** "Revisione · Furgone consegne 02" (testi dell'attività, ADR134) */
+const titoloDi = (s: Scadenza) => conSoggetto(titoloScadenza(s), s.soggetto?.nome);
 
 export async function segnala(ctx: Contesto, uuidScadenza: string, d: DatiSegnalazione): Promise<Registrazione> {
   const reg = await sequelize.transaction(async transaction => {
@@ -56,7 +58,7 @@ export async function segnala(ctx: Contesto, uuidScadenza: string, d: DatiSegnal
       throw err;
     }
     if (dati.allegati.length) await collegaAllaRegistrazione(ctx.idTenant, dati.allegati, s.idScadenza, r.idRegistrazione, transaction);
-    traccia(ctx, 'vigilo.segnalazione.inviata', `Segnalata fatta: ${titoloDi(s)}`, null, r, { scadenza: s.uuidScadenza });
+    traccia(ctx, 'vigilo.segnalazione.inviata', `Segnalata come fatta: ${titoloDi(s)}`, null, r, { scadenza: s.uuidScadenza });
     return r.reload({ transaction });
   });
   dopo('nuova', () => avvisaSegnalazione(reg.idRegistrazione, ctx.oggi));
@@ -67,7 +69,7 @@ export async function segnala(ctx: Contesto, uuidScadenza: string, d: DatiSegnal
 async function segnalazione(ctx: Contesto, uuid: string, transaction: Transaction): Promise<Registrazione & { scadenza: Scadenza }> {
   const r = await trovaNelTenant(Registrazione, 'uuidRegistrazione', uuid, ctx.idTenant, 'Segnalazione', {
     include: [
-      { model: Scadenza, as: 'scadenza', required: true, attributes: ['idScadenza', 'uuidScadenza', 'idSoggetto', 'titolo', 'idControllo'], include: [{ association: 'controllo', attributes: ['nome'] }] },
+      { model: Scadenza, as: 'scadenza', required: true, attributes: ['idScadenza', 'uuidScadenza', 'idSoggetto', 'titolo', 'idControllo'], include: [{ association: 'controllo', attributes: ['nome'] }, { association: 'soggetto', attributes: ['nome'] }] },
       { model: Fornitore, as: 'fornitore' },
     ],
     transaction,
@@ -139,7 +141,7 @@ export async function respingi(ctx: Contesto, uuid: string, motivo: string): Pro
     if (errore) throw new ConflictError(errore);
     const prima = snapshot(r);
     await r.update({ stato: 'respinta', motivoRifiuto: motivo, confermataDa: ctx.utente.id, confermataIl: new Date() }, { transaction });
-    traccia(ctx, 'vigilo.segnalazione.respinta', `Segnalazione respinta: ${titoloDi(r.scadenza)} — ${motivo}`, prima, r, { scadenza: r.scadenza.uuidScadenza });
+    traccia(ctx, 'vigilo.segnalazione.respinta', `Segnalazione respinta: ${titoloDi(r.scadenza)}: ${motivo}`, prima, r, { scadenza: r.scadenza.uuidScadenza });
     return r;
   });
   dopo('respinta', async () => {

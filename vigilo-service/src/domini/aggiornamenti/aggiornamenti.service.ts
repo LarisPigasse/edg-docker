@@ -18,6 +18,7 @@ import type { Contesto } from '../../core/contesto';
 import { trovaNelTenant } from '../../core/db/tenant';
 import { snapshot } from '../../core/services/logger';
 import { traccia } from '../../core/services/traccia';
+import { testoDecisione } from '../testiAttivita';
 import { ConflictError, ValidationError } from '../../core/utils/errors';
 import { CAMPI_CATEGORIA, CAMPI_CONTROLLO, origineCategoria, origineControllo } from '../avvio/copia';
 import { applicaAllaCategoria } from '../categorie/categoria.service';
@@ -295,7 +296,7 @@ export async function decidi(ctx: Contesto, entita: EntitaDecisione, uuid: strin
       ],
       transaction
     );
-    traccia(ctx, 'vigilo.libreria.decisione', `Libreria, ${p.tipo === 'ritiro' ? 'voce ritirata' : 'aggiornamento'} ${esito}: ${nome}`, prima, voce, {
+    traccia(ctx, 'vigilo.libreria.decisione', testoDecisione(p.tipo === 'ritiro', esito, nome), prima, voce, {
       entita,
       chiave: p.lib.chiave,
       versioneA: p.lib.versione,

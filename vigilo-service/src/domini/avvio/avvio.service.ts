@@ -209,7 +209,7 @@ export async function avvia(ctx: Contesto, scelta: SceltaAvvio): Promise<EsitoAv
   traccia(
     ctx,
     'vigilo.avvio.eseguito',
-    esito.primoAvvio ? 'Procedura di avvio di Vigilo' : 'Voci aggiunte dalla libreria',
+    esito.primoAvvio ? 'Vigilo avviato' : 'Voci aggiunte dalla libreria',
     null,
     null,
     { modelli: scelta.modelli, ...esito }

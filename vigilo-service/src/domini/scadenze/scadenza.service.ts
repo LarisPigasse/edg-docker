@@ -7,6 +7,7 @@ import type { Contesto } from '../../core/contesto';
 import { trovaNelTenant } from '../../core/db/tenant';
 import { snapshot } from '../../core/services/logger';
 import { traccia } from '../../core/services/traccia';
+import { conSoggetto, titoloScadenza } from '../testiAttivita';
 import { ConflictError, ValidationError } from '../../core/utils/errors';
 import { comeTesto, type Pagina } from '../../core/utils/lista';
 import { aggiungiGiorni, parti, primaScadenza, prossimaScadenza, STATI, type Cadenza, type Giorno, type UnitaUso } from '../../regole';
@@ -221,7 +222,7 @@ export async function creaScadenza(ctx: Contesto, body: Record<string, unknown>)
     }
     await bozza.reload({ transaction });
     await ricalcolaScadenze({ idScadenza: bozza.idScadenza }, ctx.oggi, transaction);
-    traccia(ctx, 'vigilo.scadenza.creata', `Scadenza creata: ${bozza.titolo || controllo?.nome}`, null, bozza);
+    traccia(ctx, 'vigilo.scadenza.creata', conSoggetto(`Scadenza creata: ${bozza.titolo || controllo?.nome || 'Scadenza'}`, soggetto?.nome), null, bozza);
     uuid = bozza.uuidScadenza;
   });
   return leggiScadenza(ctx, uuid);
@@ -231,7 +232,13 @@ const MODIFICABILI = ['scadeIl', 'sogliaUso', 'titolo', 'note', 'fineIl', 'ripet
 
 export async function modificaScadenza(ctx: Contesto, uuid: string, body: Record<string, unknown>) {
   await sequelize.transaction(async transaction => {
-    const s = await trovaNelTenant(Scadenza, 'uuidScadenza', uuid, ctx.idTenant, 'Scadenza', { include: [{ model: Soggetto, as: 'soggetto' }], transaction });
+    const s = await trovaNelTenant(Scadenza, 'uuidScadenza', uuid, ctx.idTenant, 'Scadenza', {
+      include: [
+        { model: Soggetto, as: 'soggetto' },
+        { model: Controllo, as: 'controllo', attributes: ['nome'] },
+      ],
+      transaction,
+    });
     if (s.chiusaIl && Object.keys(body).some(k => k !== 'note')) throw new ConflictError('Una scadenza chiusa non si modifica (solo le note)');
     if ('titolo' in body && s.idControllo && body.titolo) throw new ValidationError('Il titolo si cambia solo nei promemoria: le altre prendono il nome del controllo');
     if ('titolo' in body && !s.idControllo && !body.titolo) throw new ValidationError('Un promemoria ha bisogno di un titolo');
@@ -239,9 +246,11 @@ export async function modificaScadenza(ctx: Contesto, uuid: string, body: Record
     const prima = snapshot(s);
     for (const k of MODIFICABILI) if (k in body) s.set(k, (body[k] === '' ? null : body[k]) as never);
     if ('scadeIl' in body && body.scadeIl) s.giornoAncora = parti(String(body.scadeIl))[2];
+    // niente da cambiare: né salvataggio né riga nel registro (come le impostazioni degli avvisi)
+    if (!s.changed()) return;
     await s.save({ transaction });
     await ricalcolaScadenze({ idScadenza: s.idScadenza }, ctx.oggi, transaction);
-    traccia(ctx, 'vigilo.scadenza.modificata', 'Scadenza modificata', prima, s);
+    traccia(ctx, 'vigilo.scadenza.modificata', conSoggetto(`Scadenza modificata: ${titoloScadenza(s)}`, s.soggetto?.nome), prima, s);
   });
   return leggiScadenza(ctx, uuid);
 }
@@ -249,12 +258,18 @@ export async function modificaScadenza(ctx: Contesto, uuid: string, body: Record
 /** Si elimina solo una scadenza senza registrazioni (inserita per errore) */
 export async function eliminaScadenza(ctx: Contesto, uuid: string): Promise<void> {
   await sequelize.transaction(async transaction => {
-    const s = await trovaNelTenant(Scadenza, 'uuidScadenza', uuid, ctx.idTenant, 'Scadenza', { transaction });
+    const s = await trovaNelTenant(Scadenza, 'uuidScadenza', uuid, ctx.idTenant, 'Scadenza', {
+      include: [
+        { model: Soggetto, as: 'soggetto', attributes: ['nome'] },
+        { model: Controllo, as: 'controllo', attributes: ['nome'] },
+      ],
+      transaction,
+    });
     if (await Registrazione.count({ where: { idScadenza: s.idScadenza }, transaction }))
       throw new ConflictError('La scadenza ha delle registrazioni: non si elimina');
     const prima = snapshot(s);
     await eliminaAllegatiDi(ctx.idTenant, [{ entita: 'scadenza', idEntita: [s.idScadenza] }], transaction);
     await s.destroy({ transaction });
-    traccia(ctx, 'vigilo.scadenza.eliminata', 'Scadenza eliminata', prima, null);
+    traccia(ctx, 'vigilo.scadenza.eliminata', conSoggetto(`Scadenza eliminata: ${titoloScadenza(s)}`, s.soggetto?.nome), prima, null);
   });
 }

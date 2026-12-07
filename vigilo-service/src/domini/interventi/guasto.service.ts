@@ -14,6 +14,7 @@ import type { Contesto } from '../../core/contesto';
 import { trovaNelTenant } from '../../core/db/tenant';
 import { snapshot } from '../../core/services/logger';
 import { traccia } from '../../core/services/traccia';
+import { conSoggetto, parolaStato } from '../testiAttivita';
 import { ValidationError } from '../../core/utils/errors';
 import { confronta, parti, type Giorno } from '../../regole';
 import { verificaAmbito } from '../ambito/ambito.service';
@@ -64,9 +65,9 @@ export async function segnalaGuasto(ctx: Contesto, uuidSoggetto: string, d: Dati
       const prima = snapshot(sog);
       await sog.update({ stato: 'fermo', statoDal: ctx.oggi }, { transaction });
       sospeso = true;
-      traccia(ctx, 'vigilo.soggetto.stato', `${sog.nome}: in-servizio → fermo (guasto: ${d.titolo})`, prima, sog);
+      traccia(ctx, 'vigilo.soggetto.stato', `${sog.nome} ${parolaStato('fermo', sog.tipo)} per guasto: ${d.titolo}`, prima, sog);
     }
-    traccia(ctx, 'vigilo.guasto.segnalato', `Guasto segnalato: ${d.titolo}${bloccaUso ? ' (blocca l’uso)' : ''}`, null, s, { soggetto: sog.uuidSoggetto, sospeso });
+    traccia(ctx, 'vigilo.guasto.segnalato', conSoggetto(`Guasto segnalato: ${d.titolo}${bloccaUso ? ' (blocca l’uso)' : ''}`, sog.nome), null, s, { soggetto: sog.uuidSoggetto, sospeso });
     return { idScadenza: s.idScadenza, uuid: s.uuidScadenza, sospeso };
   });
   dopo('guasto', () => avvisaGuasto(esito.idScadenza));
@@ -93,6 +94,6 @@ export async function rimettiSeUltimo(ctx: Contesto, s: Scadenza, transaction: T
   if (!sog || !daRimettereInServizio(s, sog.stato, await bloccantiAperti(sog.idSoggetto, s.idScadenza, transaction))) return false;
   const prima = snapshot(sog);
   await sog.update({ stato: 'in-servizio', statoDal: ctx.oggi }, { transaction });
-  traccia(ctx, 'vigilo.soggetto.stato', `${sog.nome}: fermo → in-servizio (riparato: ${s.titolo})`, prima, sog);
+  traccia(ctx, 'vigilo.soggetto.stato', `${sog.nome} di nuovo ${parolaStato('in-servizio', sog.tipo)} (riparato: ${s.titolo})`, prima, sog);
   return true;
 }

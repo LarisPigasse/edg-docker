@@ -16,6 +16,7 @@ import type { Contesto } from '../../core/contesto';
 import { trovaNelTenant } from '../../core/db/tenant';
 import { snapshot } from '../../core/services/logger';
 import { traccia } from '../../core/services/traccia';
+import { conSoggetto } from '../testiAttivita';
 import { ConflictError, ForbiddenError, ValidationError } from '../../core/utils/errors';
 import type { Pagina } from '../../core/utils/lista';
 import type { Giorno } from '../../regole';
@@ -107,6 +108,10 @@ async function scriviLettura(ctx: Contesto, r: Rifornimento, valore: number | nu
 }
 
 /** Il rifornimento, se chi chiede può correggerlo (ufficio, o l'addetto che l'ha scritto, nel suo ambito) */
+/** Il nome del soggetto per il registro (ADR134) */
+const nomeSoggettoDi = async (idSoggetto: number | null | undefined, transaction?: Transaction): Promise<string | null> =>
+  idSoggetto ? ((await Soggetto.findByPk(idSoggetto, { attributes: ['nome'], transaction }))?.nome ?? null) : null;
+
 async function modificabile(ctx: Contesto, uuid: string, transaction: Transaction): Promise<Rifornimento> {
   const r = await trovaNelTenant(Rifornimento, 'uuidRifornimento', uuid, ctx.idTenant, 'Rifornimento', { transaction });
   if (!ctx.capacita.write) {
@@ -170,7 +175,7 @@ export async function creaRifornimento(ctx: Contesto, body: CorpoRifornimento) {
       { transaction }
     );
     if (body.lettura != null) await scriviLettura(ctx, r, body.lettura, transaction);
-    traccia(ctx, 'vigilo.rifornimento.creato', `${NOMI_VOCI[r.voce]} registrato: ${s.nome}`, null, r);
+    traccia(ctx, 'vigilo.rifornimento.creato', conSoggetto(`${NOMI_VOCI[r.voce]} registrato`, s.nome), null, r);
     return r.uuidRifornimento;
   });
   return leggiRifornimento(ctx, uuid);
@@ -198,7 +203,7 @@ export async function modificaRifornimento(ctx: Contesto, uuid: string, body: Co
     await r.save({ transaction });
     // la lettura si riscrive se cambia il valore o il giorno
     if ('lettura' in body || (lettura && body.fattoIl && body.fattoIl !== lettura.lettoIl)) await scriviLettura(ctx, r, dati.lettura ?? null, transaction);
-    traccia(ctx, 'vigilo.rifornimento.modificato', `${NOMI_VOCI[r.voce]} modificato`, prima, r);
+    traccia(ctx, 'vigilo.rifornimento.modificato', conSoggetto(`${NOMI_VOCI[r.voce]} modificato`, await nomeSoggettoDi(r.idSoggetto, transaction)), prima, r);
   });
   return leggiRifornimento(ctx, uuid);
 }
@@ -211,6 +216,6 @@ export async function eliminaRifornimento(ctx: Contesto, uuid: string): Promise<
     await scriviLettura(ctx, r, null, transaction);
     await eliminaAllegatiDi(ctx.idTenant, [{ entita: 'rifornimento', idEntita: [r.idRifornimento] }], transaction);
     await r.destroy({ transaction });
-    traccia(ctx, 'vigilo.rifornimento.eliminato', `${NOMI_VOCI[r.voce]} eliminato`, prima, null);
+    traccia(ctx, 'vigilo.rifornimento.eliminato', conSoggetto(`${NOMI_VOCI[r.voce]} eliminato`, await nomeSoggettoDi(r.idSoggetto, transaction)), prima, null);
   });
 }

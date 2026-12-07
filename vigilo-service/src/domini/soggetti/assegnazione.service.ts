@@ -48,22 +48,29 @@ export async function creaAssegnazione(ctx: Contesto, body: { soggetto: string; 
   return leggi(ctx, (await a.reload()).uuidAssegnazione);
 }
 
+/** I nomi per il registro: "Furgone consegne 02 a Mario Rossi" (ADR134) */
+const NOMI = [
+  { model: Soggetto, as: 'soggetto', attributes: ['nome'] },
+  { model: Soggetto, as: 'persona', attributes: ['nome'] },
+];
+const chiACosa = (a: Assegnazione): string => `${a.soggetto?.nome ?? 'soggetto'} a ${a.persona?.nome ?? 'persona'}`;
+
 export async function modificaAssegnazione(ctx: Contesto, uuid: string, body: { dal?: string; al?: string | null; note?: string | null }) {
   await sequelize.transaction(async transaction => {
-    const a = await trovaNelTenant(Assegnazione, 'uuidAssegnazione', uuid, ctx.idTenant, 'Assegnazione', { transaction });
+    const a = await trovaNelTenant(Assegnazione, 'uuidAssegnazione', uuid, ctx.idTenant, 'Assegnazione', { include: NOMI, transaction });
     const prima = snapshot(a);
     const dal = body.dal ?? a.dal;
     const al = 'al' in body ? (body.al ?? null) : a.al;
     if (al && al < dal) throw new ValidationError('La fine non può precedere l\'inizio');
     await a.update({ dal, al, ...('note' in body ? { note: body.note || null } : {}) }, { transaction });
-    traccia(ctx, 'vigilo.assegnazione.modificata', 'Assegnazione modificata', prima, a);
+    traccia(ctx, 'vigilo.assegnazione.modificata', `Assegnazione modificata: ${chiACosa(a)}`, prima, a);
   });
   return leggi(ctx, uuid);
 }
 
 export async function eliminaAssegnazione(ctx: Contesto, uuid: string): Promise<void> {
-  const a = await trovaNelTenant(Assegnazione, 'uuidAssegnazione', uuid, ctx.idTenant, 'Assegnazione');
+  const a = await trovaNelTenant(Assegnazione, 'uuidAssegnazione', uuid, ctx.idTenant, 'Assegnazione', { include: NOMI });
   const prima = snapshot(a);
   await a.destroy();
-  traccia(ctx, 'vigilo.assegnazione.eliminata', 'Assegnazione eliminata', prima, null);
+  traccia(ctx, 'vigilo.assegnazione.eliminata', `Assegnazione eliminata: ${chiACosa(a)}`, prima, null);
 }

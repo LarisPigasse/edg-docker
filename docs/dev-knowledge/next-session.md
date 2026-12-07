@@ -15,7 +15,7 @@
 #### Stato al 2026-12-03, pomeriggio (Attività del cliente in EDG App — ADR133)
 - **Fatto e provato, da committare** (edg-system ed edg-docker). Migrazione `auth-service/migrations/2026-12-03-account-attivita.sql` già eseguita in locale; **in produzione va eseguita** con il deploy (lista "Alla pubblicazione").
 - Pagina "Attività" (menu utente, permesso account.attivita, admin del cliente): modifiche, accessi, ingressi dell'assistenza EDG; niente consultazioni, IP e browser (scelta dell'utente, privacy dei lavoratori); filtri, schede sul telefono, esportazione PDF/CSV. Filtro per modulo (solo con più di un modulo). Prova: `strumenti/prove/attivita/prove-1.js` (52/52).
-- Idee aperte: fase 4 facoltativa "che cosa è cambiato" (diff con i nomi dei campi in parole); alcuni testi di vigilo-service poco naturali ("Esecuzione positivo registrata", stati come "in-servizio → dismesso").
+- Idee aperte: fase 4 facoltativa "che cosa è cambiato" (diff con i nomi dei campi in parole). (Testi delle attività di Vigilo riscritti in linguaggio naturale il 2026-12-07, ADR134: `domini/testiAttivita.ts`; con ADR134 chiusi anche "Segna questi come letti" col filtro, NotFound col genere, "Manca/Mancano" in parole, PATCH della scadenza senza cambiamenti che non scrive nel registro.)
 
 #### Stato al 2026-12-03 (Vigilo dal telefono — ADR129, ADR130)
 - **Fatto e provato dall'utente dal telefono, da committare.** Criterio: le pagine "da campo" devono andare bene sul telefono, quelle "da ufficio" solo non rompersi; le tabelle da campo diventeranno schede (idea: modalità a schede in @edg/ui Table, da proporre).
@@ -189,17 +189,13 @@ verificata dal vivo e committata in edg-docker ed edg-system.
 - Sul server di produzione il database **`edg_vehicles`** (modulo veicoli pubblicato l'estate 2026) **si può eliminare**: non è mai stato usato e Vigilo lo sostituisce (detto dall'utente il 2026-12-02). Lì `postgres/init` non riparte (volume già pieno): `edg_vigilo` e il suo utente vanno creati a mano.
 
 **Per la revisione globale di pro-frontend e app-frontend (fine Vigilo)** — criterio deciso il 2026-10-26: subito ciò che tocca correttezza/sicurezza, il codice appena scritto o uno schema che si propagherebbe; qui aspetto, coerenza fra app, altri moduli
-- Vigilo, I miei avvisi: "Segna tutti come letti" segna tutto anche con un filtro attivo (come la campanella): decidere se limitarlo agli avvisi filtrati.
 - Pannello della scadenza: modificando "Avvisi a" si vedono insieme due coppie di pulsanti (Annulla/Conferma di Registra e Annulla/Salva dei destinatari): valutare se chiudere le azioni mentre si modificano i destinatari.
-- Registrazioni: il messaggio d'errore dei dati obbligatori mancanti usa le chiavi ("Mancano: allegato, importo"): parole per l'utente (l'interfaccia lo previene, ma arriva da chi usa l'API).
 - Documenti: anteprima dentro l'app (pannello per immagini e PDF) al posto della nuova scheda; quota totale per cliente (es. 1 GB).
 - Email di Vigilo: intestazione `List-Unsubscribe` (+ `List-Unsubscribe-Post` a un clic) per il pulsante "Annulla iscrizione" di Gmail, rimandata a B8d-4 (ADR098): richiede le intestazioni in email-service e una rotta POST a un clic.
-- vigilo-service: `PATCH /scadenze/:id` scrive l'audit `vigilo.scadenza.modificata` anche quando non cambia niente (diff vuoto); valutare di saltarlo come fanno le impostazioni degli avvisi.
 - @edg/ui `Badge`: `rounded-full` di base, oltre gli 8 px della regola (in Vigilo si passa `className='rounded-lg'`); da decidere per tutte le app.
 - Pannello Sheet di @edg/ui visto nel browser di Claude: con la pagina in background (`visibilityState: hidden`) l'animazione d'uscita resta sospesa e il pannello sembra aperto; non è un difetto dell'app, ma ricordarlo nelle prove.
 - Storico, dettagli della manodopera: "dipendente 1,5 h" in minuscolo dentro la frase; valutare "Dipendente" o "un dipendente". La colonna Dettagli a 800 px scorre di lato: valutare l'a capo.
 - Accessi dell'assistenza EDG: anche il personale EDG con ruolo admin vede la voce nel menu di EDG App (ruoli globali) con la pagina vuota; valutare di nasconderla nel tenant di sistema.
-- vigilo-service: il messaggio generico di "non trovato" dice "Documento non trovato/a": accordare il genere (es. parametro maschile/femminile in NotFoundError).
 - Aggiornamenti della libreria (B10b): il toast copre il pulsante a destra del piede del Sheet per qualche secondo; valutare la posizione dei toast quando un pannello è aperto.
 - Segnalazioni (B9c): l'avviso all'ufficio nasce dopo il commit; un ritiro nello stesso istante può arrivare prima che l'avviso esista, che così resta da leggere: rarissimo, valutare un controllo dello stato al momento di creare l'avviso.
 - Rifornimenti (ADR109): il dettaglio del fornitore ("Registrazioni") non elenca i rifornimenti che lo citano, anche se ne conta l'uso; valutare una sezione "Rifornimenti".

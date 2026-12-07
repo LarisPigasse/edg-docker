@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-03",
+  "lastUpdated": "2026-12-07",
   "modules": {
     "auth-service": {
       "status": "stable",
@@ -148,13 +148,13 @@
     },
     "vigilo-service": {
       "status": "stable",
-      "notes": "ADR128: capacità effettive in assistenza in sola lettura (contesto e /me senza write/config), modificabile/eliminabile coerenti; Jest 389/389. Produzione: compose prod da allineare.",
-      "lastUpdated": "2026-12-02"
+      "notes": "ADR134: testi attività naturali (domini/testiAttivita.ts), NotFound col genere, Manca/Mancano, PATCH scadenza senza cambi non traccia, /avvisi/letti?tipo=. Jest 394/394, prove-134 9/9.",
+      "lastUpdated": "2026-12-07"
     },
     "app-frontend (vigilo)": {
       "status": "stable",
-      "notes": "ADR129-130: foto ridotte prima dell'invio, storico con PannelloRegistrazione e documenti; provato dal telefono. Prossimo: tabelle da campo a schede.",
-      "lastUpdated": "2026-12-03"
+      "notes": "ADR134: I miei avvisi, \"Segna questi come letti\" con filtro tipo (solo quel tipo), nascosto su \"Non più attuali\". tsc e lint puliti.",
+      "lastUpdated": "2026-12-07"
     },
     "api-gateway": {
       "status": "stable",

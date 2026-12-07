@@ -20,7 +20,7 @@ import { CAPACITA, richiedi } from '../../core/middleware/permessi';
 import { validateBody, validateParams, validateQuery } from '../../core/middleware/validate';
 import { successResponse } from '../../core/utils/response';
 import { paramUuid } from '../schemi';
-import { FREQUENZE_AVVISI, TIPI_SOGGETTO } from '../valori';
+import { FREQUENZE_AVVISI, TIPI_SOGGETTO, type TipoSoggetto } from '../valori';
 import { anteprimaScadenza } from './anteprima.service';
 import * as servizio from './avviso.service';
 import * as preferenze from './preferenze.service';
@@ -56,8 +56,10 @@ avvisiRoutes.get('/avvisi', tutti, validateQuery(elenco), async (req: Request, r
   successResponse(res, await servizio.mieiAvvisi(contestoDi(req), req.query as unknown as servizio.RicercaAvvisi));
 });
 
-avvisiRoutes.post('/avvisi/letti', tutti, async (req: Request, res: Response) => {
-  successResponse(res, { letti: await servizio.segnaTuttiLetti(contestoDi(req)) });
+// ?tipo=…: solo gli avvisi dei soggetti di quel tipo (il filtro della pagina)
+const letti = Joi.object({ tipo: Joi.string().valid(...TIPI_SOGGETTO) });
+avvisiRoutes.post('/avvisi/letti', tutti, validateQuery(letti), async (req: Request, res: Response) => {
+  successResponse(res, { letti: await servizio.segnaTuttiLetti(contestoDi(req), req.query.tipo as TipoSoggetto | undefined) });
 });
 
 avvisiRoutes.post('/avvisi/:uuid/letto', tutti, validateParams(uuidParam), async (req: Request, res: Response) => {

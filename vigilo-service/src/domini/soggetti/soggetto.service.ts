@@ -15,6 +15,7 @@ import type { Contesto } from '../../core/contesto';
 import { trovaNelTenant } from '../../core/db/tenant';
 import { snapshot } from '../../core/services/logger';
 import { traccia } from '../../core/services/traccia';
+import { cambioStato } from '../testiAttivita';
 import { ConflictError, ForbiddenError, ValidationError } from '../../core/utils/errors';
 import { comeTesto, type Pagina } from '../../core/utils/lista';
 import { parti, primaScadenza, type Giorno } from '../../regole';
@@ -295,7 +296,7 @@ export async function cambiaStato(ctx: Contesto, uuid: string, stato: StatoSogge
       esito.scadenzeRiaperte = await riapriScadenzeArchiviate(s.idSoggetto, ctx.oggi, transaction);
       esito.scadenzeCreate = await generaAutomatiche(ctx, s, transaction);
     }
-    traccia(ctx, 'vigilo.soggetto.stato', `${s.nome}: ${prima?.stato} → ${stato}`, prima, s, esito);
+    traccia(ctx, 'vigilo.soggetto.stato', cambioStato(s.nome, s.tipo, prima?.stato as StatoSoggetto | undefined, stato), prima, s, esito);
   });
   return { soggetto: await leggiSoggetto(ctx, uuid), ...esito };
 }

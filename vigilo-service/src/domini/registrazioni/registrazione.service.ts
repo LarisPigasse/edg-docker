@@ -24,6 +24,7 @@ import { costoOrarioDi, deduciEsecuzione, erroriManodopera, manodoperaPredefinit
 import { interventiEffettivi } from '../impostazioni/limiti';
 import { snapshot } from '../../core/services/logger';
 import { traccia } from '../../core/services/traccia';
+import { conSoggetto, giornoConAnno, titoloScadenza } from '../testiAttivita';
 import { ConflictError, ForbiddenError, ValidationError } from '../../core/utils/errors';
 import type { Pagina } from '../../core/utils/lista';
 import { confronta, parti, prossimaScadenza, type Giorno, type ImpostazioniEffettive } from '../../regole';
@@ -40,6 +41,16 @@ const CON = [
 ];
 
 /** La scadenza aperta, per uuid o per id (404 fuori dal tenant, 409 se chiusa) */
+/** I dati della registrazione in parole, per il messaggio dei dati mancanti */
+const DATO_IN_PAROLE: Record<DatoRegistrazione, string> = {
+  importo: "l'importo",
+  fornitore: 'il fornitore',
+  riferimento: 'il riferimento (fattura, verbale…)',
+  lettura: 'la lettura del contatore',
+  allegato: 'il documento',
+  manodopera: 'la manodopera',
+};
+
 export async function scadenzaAperta(ctx: Contesto, uuid: string | { id: number }, transaction: Transaction): Promise<Scadenza> {
   const s =
     typeof uuid === 'string'
@@ -212,7 +223,7 @@ export async function datiEsecuzione(
   };
   const daControllare = opz.obbligatori ?? (Object.keys(valori) as DatoRegistrazione[]);
   const mancanti = daControllare.filter(k => richieste[k] === 'obbligatorio' && (valori[k] === undefined || valori[k] === null || valori[k] === ''));
-  if (d.esito === 'positivo' && mancanti.length) throw new ValidationError(`Mancano: ${mancanti.join(', ')}`);
+  if (d.esito === 'positivo' && mancanti.length) throw new ValidationError(`${mancanti.length === 1 ? 'Manca' : 'Mancano'}: ${mancanti.map(k => DATO_IN_PAROLE[k]).join(', ')}`);
   const visibile = (k: DatoRegistrazione) => richieste[k] !== 'nascosto';
   const lettura = visibile('lettura') ? (d.lettura ?? null) : null;
   if (lettura !== null && !s.contatore) throw new ValidationError('La scadenza non ha un contatore a cui riferire la lettura');
@@ -302,7 +313,8 @@ export async function registraEsecuzione(ctx: Contesto, uuid: string, d: DatiEse
     const dati = await datiEsecuzione(ctx, s, eff, d, transaction);
     const reg = await Registrazione.create({ idTenant: ctx.idTenant, idScadenza: s.idScadenza, tipo: 'esecuzione', ...dati.attributi }, { transaction });
     const conclusa = await concludiEsecuzione(ctx, s, eff, reg, dati, d, transaction);
-    traccia(ctx, 'vigilo.registrazione.esecuzione', `Esecuzione ${d.esito} registrata`, null, reg, { scadenza: s.uuidScadenza });
+    const cosa = `${titoloScadenza(s)} ${d.esito === 'negativo' ? 'con esito negativo' : 'eseguita'}`;
+    traccia(ctx, 'vigilo.registrazione.esecuzione', conSoggetto(cosa, s.soggetto?.nome), null, reg, { scadenza: s.uuidScadenza });
     return { registrazione: await reg.reload({ transaction }), scadenza: await s.reload({ transaction }), ...conclusa };
   });
 }
@@ -328,7 +340,7 @@ export async function registraRinvio(ctx: Contesto, uuid: string, d: { dataNuova
     const prima = snapshot(s);
     await s.update({ scadeIl: d.dataNuova }, { transaction });
     await ricalcolaScadenze({ idScadenza: s.idScadenza }, ctx.oggi, transaction);
-    traccia(ctx, 'vigilo.registrazione.rinvio', `Scadenza rinviata al ${d.dataNuova}: ${d.motivo}`, prima, s);
+    traccia(ctx, 'vigilo.registrazione.rinvio', `${conSoggetto(`${titoloScadenza(s)} rinviata al ${giornoConAnno(d.dataNuova)}`, s.soggetto?.nome)}: ${d.motivo}`, prima, s);
     return { registrazione: await reg.reload({ transaction }), scadenza: await s.reload({ transaction }) };
   });
 }

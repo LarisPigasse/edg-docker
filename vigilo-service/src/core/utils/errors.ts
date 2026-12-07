@@ -20,9 +20,12 @@ export class ValidationError extends AppError {
   }
 }
 
+/** Le risorse con il nome femminile: il messaggio si accorda ("Scadenza non trovata") */
+const FEMMINILI = new Set(['Assegnazione', 'Categoria', 'Lettura', 'Persona', 'Registrazione', 'Scadenza', 'Sede', 'Segnalazione', 'Stima', 'Voce', 'Risorsa']);
+
 export class NotFoundError extends AppError {
-  constructor(resource: string) {
-    super(`${resource} non trovato/a`, 404);
+  constructor(resource: string, femminile = FEMMINILI.has(resource)) {
+    super(`${resource} non ${femminile ? 'trovata' : 'trovato'}`, 404);
   }
 }
 
