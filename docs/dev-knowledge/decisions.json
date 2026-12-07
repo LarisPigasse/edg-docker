@@ -1206,6 +1206,15 @@
       "decision": "Nuovo vigilo-service/src/domini/testiAttivita.ts con le regole comuni (parolaStato accordata al tipo: attivo/sospeso/archiviato; cambioStato; titoloScadenza; conSoggetto \"testo · soggetto\"; giornoConAnno; misura; nomeContatore; testoDecisione) usate da registrazioni, scadenze, soggetti, guasti, segnalazioni, assegnazioni, rifornimenti, contatori, avvio, aggiornamenti. Correzioni: NotFoundError accordato al genere (set FEMMINILI); \"Manca/Mancano: l'importo, il documento…\" (DATO_IN_PAROLE); PATCH scadenza senza cambiamenti non salva e non traccia; POST /avvisi/letti?tipo= (Joi su TIPI_SOGGETTO) e in app-frontend \"Segna questi come letti\" con filtro tipo, nascosto su \"Non più attuali\". I log già scritti restano com'erano (ADR037).",
       "rationale": "Il cliente legge il registro: deve dire le stesse parole delle schede. Un solo file di regole evita testi incoerenti e lo riusano i moduli futuri. Le correzioni sono piccole e chiudono rimandi aperti. Verifica: Jest 394/394 (3 nuovi), tsc e lint puliti, prove-134.js 9/9 dal vivo.",
       "status": "accepted"
+    },
+    {
+      "id": "ADR135",
+      "date": "2026-12-07",
+      "title": "Guida utente in app-frontend: capitoli per piattaforma e moduli, \"?\" contestuale nell'header",
+      "context": "L'utente vuole un manuale per ogni modulo attivo e per le funzioni della piattaforma in app-frontend (pro-frontend dopo). Scelte dell'utente: guida a compiti, immagini solo se indispensabili, guida contestuale subito.",
+      "decision": "Testi in Markdown nel codice, caricati a richiesta. @edg/ui: componente Markdown con parser proprio, ridotto e senza HTML (leggiMarkdown.ts: titoli, elenchi annidati, riquadri [!nota|consiglio|attenzione], tabelle con allineamento, link; nessuna dipendenza nuova); EdgConfig.help → pulsante \"?\" nell'header; icone CircleHelp e Info. app-frontend: core/guida (types, constants, utils, hooks useGuida/usePannelloGuida/useVociMenuGuida, components GuidaProvider, GuidaContestuale (Sheet), IndiceGuida, RicercaGuida, TestoCapitolo, pages GuidaPage, piattaforma/*.md); manifest dei moduli con `guida?: CaricaGuida` (cartella standard `features/<modulo>/guida/`); capitolo = gruppo di compiti, ogni \"## \" un compito; `pagine` per il \"?\", `permission`/`quando` come le pagine; link `guida:<gruppo>/<capitolo>#<sezione>`; ricerca senza accenti e maiuscole; pagina /guida e /guida/:gruppo/:capitolo, voce Guida nel menu utente.",
+      "rationale": "I testi stanno con il codice e cambiano nello stesso commit (regola: chi cambia una funzione aggiorna il capitolo). Un parser ridotto costa poco, non aggiunge dipendenze ed è sicuro (niente HTML). Il manifest segue lo schema già usato per pagine, menu e avvisi; ognuno vede solo i moduli e i capitoli del suo ruolo. Nota: su Windows markdown.ts e Markdown.tsx collidevano (file system senza maiuscole) → leggiMarkdown.ts.",
+      "status": "accepted"
     }
   ]
 }

@@ -12,6 +12,13 @@
 
 ### Punto di ripartenza (2026-11-30) — leggere per primo
 
+#### Stato al 2026-12-07 (Guida di app-frontend — ADR135, L084)
+- **Tappa 1 fatta e vista a video** (1440/1024/375), da committare: `core/guida` (pagina `/guida` e `/guida/:gruppo/:capitolo`, ricerca, indice, voce **Guida** nel menu utente), pulsante **?** nell'header (`EdgConfig.help`) con il pannello del capitolo della pagina, capitoli della piattaforma in `core/guida/piattaforma/*.md`; in @edg/ui componente `Markdown` (parser ridotto `leggiMarkdown.ts`, senza HTML né dipendenze).
+- **Regola nuova**: chi cambia una funzione aggiorna il suo capitolo della guida nello stesso lavoro (fa parte dei controlli prima di dichiarare finito). Guida a compiti, immagini solo se indispensabili.
+- Un modulo dà la sua guida con `guida: () => import('./guida').then(m => m.capitoli)` nel manifest; i testi in `features/<modulo>/guida/` (cartella standard in più). `pagine` (percorsi relativi alla base del modulo) per il "?", `permission`/`quando` come le pagine.
+- **Tappa 2, guida di Vigilo** (14 capitoli approvati: ufficio 1-10, avvisi 11, addetto 12, configurazione 13-14), scritta a gruppi riletti dall'utente: **completa il 2026-12-07** (gruppi A-D: 1 Come funziona, 2 Dashboard, 3 Soggetti, 4 Scadenze, 5 Guasti, 6 Contatori e rifornimenti, 7 Documenti, 8 Calendario, 9 Fornitori, 10 Spese e costi (conCosti), 11 Avvisi di Vigilo (tutti), 12 Il tuo lavoro in Vigilo (soloAddetto), 13 Avvio e 14 Configurazione (vigilo.config), in `features/vigilo/guida/`, `guida` nel manifest), da committare in un solo commit con la tappa 1. **Commit unico** della guida completa a fine tappa 2 (scelta dell'utente). Poi pro-frontend per gli operatori EDG. Facoltativo: guida esportabile in PDF.
+- Lacuna trovata scrivendo la guida: in app-frontend non c'è modo di **creare o terminare un'assegnazione** (scheda Assegnazioni solo in lettura; esiste solo l'API).
+
 #### Stato al 2026-12-03, pomeriggio (Attività del cliente in EDG App — ADR133)
 - **Fatto e provato, da committare** (edg-system ed edg-docker). Migrazione `auth-service/migrations/2026-12-03-account-attivita.sql` già eseguita in locale; **in produzione va eseguita** con il deploy (lista "Alla pubblicazione").
 - Pagina "Attività" (menu utente, permesso account.attivita, admin del cliente): modifiche, accessi, ingressi dell'assistenza EDG; niente consultazioni, IP e browser (scelta dell'utente, privacy dei lavoratori); filtri, schede sul telefono, esportazione PDF/CSV. Filtro per modulo (solo con più di un modulo). Prova: `strumenti/prove/attivita/prove-1.js` (52/52).

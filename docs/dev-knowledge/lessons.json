@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-01",
+  "lastUpdated": "2026-12-07",
   "lessons": [
     {
       "id": "L001",
@@ -747,6 +747,15 @@
       "title": "Tailwind 4: fra due classi della stessa proprietà vince l'ordine del CSS, non del codice",
       "problem": "Con un cn() che si limita a unire le stringhe, 'text-text-placeholder' + error && 'text-text-error' lasciava vincere il placeholder: nel CSS generato le utility della stessa proprietà sono in ordine alfabetico (error < link < placeholder < primary). Così il rosso dell'errore, il grigio dei disabilitati e varie classi passate da fuori non si vedevano, e nelle app servivano i \"!\".",
       "solution": "cn() con tailwind-merge (ADR127): vince l'ultima classe scritta. Prima di cambiare il modo di unire le classi, confrontare con l'ordine vero delle regole nel CSS (letto dal browser con document.styleSheets) ogni coppia che cambierebbe: strumenti/ui/analisi.js. Nei componenti ancora a stringhe template (Button...) il problema resta: lì serve ancora il \"!\"."
+    },
+    {
+      "id": "L084",
+      "date": "2026-12-07",
+      "category": "typescript",
+      "severity": "medium",
+      "title": "Mai due file che differiscono solo per maiuscole (markdown.ts / Markdown.tsx)",
+      "problem": "Sul disco di Windows (senza distinzione di maiuscole) './Markdown' risolveva markdown.ts invece di Markdown.tsx: tsc dava \"no default export\" e TS1149 (nomi diversi solo per maiuscole).",
+      "solution": "Nella stessa cartella nomi davvero diversi (es. leggiMarkdown.ts accanto a Markdown.tsx)."
     }
   ]
 }

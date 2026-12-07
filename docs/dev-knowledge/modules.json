@@ -78,8 +78,8 @@
     },
     "@edg/ui (packages/ui)": {
       "status": "stable",
-      "notes": "ADR128: varianti dark: sulla classe .dark (@custom-variant), footer del Sheet con gap-2 e colonna inversa su telefono. Revisione in corso: vedi 'revisione UI @edg/ui'.",
-      "lastUpdated": "2026-12-02"
+      "notes": "ADR135: componente Markdown (parser ridotto senza HTML, vetrina), EdgConfig.help con il \"?\" nell'header, icone CircleHelp e Info.",
+      "lastUpdated": "2026-12-07"
     },
     "@edg/auth (packages/auth)": {
       "status": "stable",
@@ -88,8 +88,8 @@
     },
     "app-frontend (edg-system)": {
       "status": "stable",
-      "notes": "ADR133: pagina Attività (core/attivita) nel menu utente dell'admin del cliente, filtri, schede sul telefono, esportazione PDF/CSV.",
-      "lastUpdated": "2026-12-03"
+      "notes": "ADR135 guida completa: core/guida (pagina, ricerca, \"?\" contestuale), 6 capitoli della piattaforma, 14 di Vigilo per ruolo in features/vigilo/guida. Da committare.",
+      "lastUpdated": "2026-12-07"
     },
     "pro-frontend (edg-system)": {
       "status": "in-progress",
