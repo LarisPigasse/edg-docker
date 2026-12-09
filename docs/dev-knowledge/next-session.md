@@ -12,6 +12,12 @@
 
 ### Punto di ripartenza (2026-11-30) — leggere per primo
 
+#### Stato al 2026-12-09 (Le persone del cliente — ADR136)
+- **Fase 1 fatta e verificata** (auth-service, vigilo-service, gateway; prove/persone/prove-1.js 35/35): rotte `/auth/persone` per l'admin del cliente (`account.persone`), limite `tenants.maxAccounts` o `ACCOUNT_PER_CLIENTE` (4, 1-1024) che non vale per gli admin EDG, eliminazione solo degli account mai usati con scollegamento in Vigilo (`/internal/account/:id`). Migrazione `2026-12-07-persone-del-cliente.sql` **eseguita in locale; in produzione va eseguita**. Il compose di produzione non ha ancora vigilo-service: finché manca, l'eliminazione risponde 503.
+- Decisioni dell'utente: anche altri admin, mai ruoli personalizzati; password scelta dall'admin del cliente; limite per cliente, predefinito 4; si eliminano solo gli account mai usati.
+- **Fase 2 fatta e vista a video** (1440/1024/375, demo.admin): app-frontend `core/persone` (pagina `/persone` "Persone e accessi" nel menu utente con account.persone: "3 di 4 account attivi", avviso al limite, tabella/schede, pannelli Nuovo account e Nuova password con Genera/Copia, conferme per disattiva/elimina/chiudi sessioni), capitolo "Le persone della tua azienda" nella guida; in @edg/auth `RequisitiPassword` (anche in Cambia password), `validatePassword`, `generateSecurePassword` (spostato da pro-frontend); icona KeyRound. Nota: lo screenshot del browser è grigio quando c'è un campo password compilato (verifica dal DOM).
+- **Prossimo: fase 3** pro-frontend (campo Account massimi nel tenant, permesso nel pannello Ruoli); fase 4 facoltativa Vigilo "Crea l'account e collegalo".
+
 #### Stato al 2026-12-07 (Guida di app-frontend — ADR135, L084)
 - **Tappa 1 fatta e vista a video** (1440/1024/375), da committare: `core/guida` (pagina `/guida` e `/guida/:gruppo/:capitolo`, ricerca, indice, voce **Guida** nel menu utente), pulsante **?** nell'header (`EdgConfig.help`) con il pannello del capitolo della pagina, capitoli della piattaforma in `core/guida/piattaforma/*.md`; in @edg/ui componente `Markdown` (parser ridotto `leggiMarkdown.ts`, senza HTML né dipendenze).
 - **Regola nuova**: chi cambia una funzione aggiorna il suo capitolo della guida nello stesso lavoro (fa parte dei controlli prima di dichiarare finito). Guida a compiti, immagini solo se indispensabili.

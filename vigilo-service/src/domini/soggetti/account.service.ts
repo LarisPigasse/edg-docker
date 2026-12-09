@@ -76,3 +76,14 @@ export async function accountDi(s: Soggetto): Promise<{ id: number; nome: string
     return null;
   }
 }
+
+/**
+ * Un account sta per essere eliminato (auth-service, ADR136): la persona a cui
+ * era collegato resta, senza account. Chiamata interna, senza utente: nel
+ * registro c'è già l'eliminazione dell'account. Quante persone ha scollegato.
+ */
+export async function scollegaAccountEliminato(idTenant: number, idAccount: number): Promise<number> {
+  const [n] = await Soggetto.update({ idAccount: null }, { where: { idTenant, idAccount } });
+  if (n) logger.info('vigilo.soggetti', `Account ${idAccount} scollegato da ${n} persona/e prima dell'eliminazione`, { idTenant, idAccount });
+  return n;
+}

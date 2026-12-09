@@ -21,6 +21,7 @@ export const KNOWN_EVENT_TYPES: Record<string, string> = {
   'auth.account_deactivated': 'Account disattivato',
   'auth.account_reactivated': 'Account riattivato',
   'auth.account_deleted': 'Account eliminato definitivamente',
+  'auth.account_sessions_closed': 'Sessioni di un account chiuse', // ADR136: le persone del cliente
   // ADR085: accesso assistito
   'auth.assistenza_aperta': 'Accesso assistito aperto',
   'auth.assistenza_entrata': 'Ingresso con l\'accesso assistito',

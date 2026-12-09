@@ -250,6 +250,9 @@ services:
       JWT_REFRESH_EXPIRY: 7d
       REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
       EMAIL_SERVICE_URL: http://email-service:3002
+      # Le persone del cliente (ADR136): account attivi predefiniti per cliente (1-1024)
+      ACCOUNT_PER_CLIENTE: 4
+      VIGILO_SERVICE_URL: http://vigilo-service:3006
       FRONTEND_URL: ${FRONTEND_URL}
       SERVICE_NAME: EDG Auth Service
       PORT: 3001

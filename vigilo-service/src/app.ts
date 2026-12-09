@@ -29,6 +29,7 @@ import { installCrashHandlers, logger } from './core/services/logger';
 import { BUILD_INFO } from './core/services/buildInfo';
 import { installaAudit } from './core/db/audit';
 import vigiloRoutes from './domini';
+import { interneRoutes } from './domini/interne.routes';
 import { sincronizzaAllAvvio } from './libreria/sincronizza';
 import { pianificaProcessi } from './processi';
 
@@ -109,6 +110,8 @@ app.get('/readiness', (_req: Request, res: Response) => res.status(200).json({ s
 // =============================================================================
 
 app.use('/api/vigilo', vigiloRoutes);
+// Per gli altri servizi, fuori dal gateway (ADR136)
+app.use('/internal', interneRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

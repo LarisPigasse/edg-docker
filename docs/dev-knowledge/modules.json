@@ -1,10 +1,10 @@
 {
-  "lastUpdated": "2026-12-07",
+  "lastUpdated": "2026-12-09",
   "modules": {
     "auth-service": {
       "status": "stable",
-      "notes": "ADR081: firstName/lastName su accounts (migrazione 2026-10-19 eseguita), in login/refresh, gestione account e ricerca. Verificato dal vivo 7/7 + audit.",
-      "lastUpdated": "2026-10-19"
+      "notes": "ADR136 fase 1: /auth/persone per l'admin del cliente (limite maxAccounts/ACCOUNT_PER_CLIENTE 4), migrazione eseguita, prova 35/35. Prossimo: pagina in app-frontend.",
+      "lastUpdated": "2026-12-09"
     },
     "log-service": {
       "status": "stable",
@@ -88,8 +88,8 @@
     },
     "app-frontend (edg-system)": {
       "status": "stable",
-      "notes": "ADR135 guida completa: core/guida (pagina, ricerca, \"?\" contestuale), 6 capitoli della piattaforma, 14 di Vigilo per ruolo in features/vigilo/guida. Da committare.",
-      "lastUpdated": "2026-12-07"
+      "notes": "ADR136 fase 2: pagina Persone e accessi (core/persone) per l'admin del cliente, capitolo della guida; @edg/auth RequisitiPassword e generateSecurePassword. Visto a video.",
+      "lastUpdated": "2026-12-09"
     },
     "pro-frontend (edg-system)": {
       "status": "in-progress",

@@ -52,3 +52,25 @@ export const requireSystemTenant = (tenantModel: any): RequestHandler => {
     }
   };
 };
+
+/**
+ * L'opposto: solo gli account di un tenant cliente, attivo (ADR136, le
+ * persone del cliente). Il personale EDG gestisce gli account da EDG Pro.
+ * Da usare DOPO authenticate.
+ */
+export const requireClientTenant = (tenantModel: any): RequestHandler => {
+  return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    const tenantId = Number((req as any).account?.tenantId);
+    try {
+      const tenant = tenantId ? await tenantModel.findByPk(tenantId, { attributes: ['id', 'isSystem', 'isActive'] }) : null;
+      if (!tenant || tenant.isSystem || !tenant.isActive) {
+        res.status(403).json({ success: false, error: 'Disponibile solo nello spazio di un cliente' });
+        return;
+      }
+      next();
+    } catch (err) {
+      logger.error('auth.forbidden', `Verifica tenant cliente fallita: ${String(err)}`, { tenantId }, 'SECURITY', requestActor(req));
+      res.status(500).json({ success: false, error: 'Errore interno del server' });
+    }
+  };
+};

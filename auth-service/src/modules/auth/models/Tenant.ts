@@ -48,6 +48,13 @@ export const createTenantModel = (sequelize: Sequelize) => {
         field: 'isDemo',
         comment: 'Tenant demo: root puo ricrearne i dati dei moduli (ADR117 fase 4); mai il tenant di sistema',
       },
+      maxAccounts: {
+        type: DataTypes.INTEGER.UNSIGNED,
+        allowNull: true,
+        defaultValue: null,
+        field: 'maxAccounts',
+        comment: 'Account attivi massimi del cliente (persone del cliente); NULL = predefinito ACCOUNT_PER_CLIENTE',
+      },
       isActive: {
         type: DataTypes.BOOLEAN,
         allowNull: false,

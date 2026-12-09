@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-07",
+  "lastUpdated": "2026-12-09",
   "decisions": [
     {
       "id": "ADR001",
@@ -1214,6 +1214,15 @@
       "context": "L'utente vuole un manuale per ogni modulo attivo e per le funzioni della piattaforma in app-frontend (pro-frontend dopo). Scelte dell'utente: guida a compiti, immagini solo se indispensabili, guida contestuale subito.",
       "decision": "Testi in Markdown nel codice, caricati a richiesta. @edg/ui: componente Markdown con parser proprio, ridotto e senza HTML (leggiMarkdown.ts: titoli, elenchi annidati, riquadri [!nota|consiglio|attenzione], tabelle con allineamento, link; nessuna dipendenza nuova); EdgConfig.help → pulsante \"?\" nell'header; icone CircleHelp e Info. app-frontend: core/guida (types, constants, utils, hooks useGuida/usePannelloGuida/useVociMenuGuida, components GuidaProvider, GuidaContestuale (Sheet), IndiceGuida, RicercaGuida, TestoCapitolo, pages GuidaPage, piattaforma/*.md); manifest dei moduli con `guida?: CaricaGuida` (cartella standard `features/<modulo>/guida/`); capitolo = gruppo di compiti, ogni \"## \" un compito; `pagine` per il \"?\", `permission`/`quando` come le pagine; link `guida:<gruppo>/<capitolo>#<sezione>`; ricerca senza accenti e maiuscole; pagina /guida e /guida/:gruppo/:capitolo, voce Guida nel menu utente.",
       "rationale": "I testi stanno con il codice e cambiano nello stesso commit (regola: chi cambia una funzione aggiorna il capitolo). Un parser ridotto costa poco, non aggiunge dipendenze ed è sicuro (niente HTML). Il manifest segue lo schema già usato per pagine, menu e avvisi; ognuno vede solo i moduli e i capitoli del suo ruolo. Nota: su Windows markdown.ts e Markdown.tsx collidevano (file system senza maiuscole) → leggiMarkdown.ts.",
+      "status": "accepted"
+    },
+    {
+      "id": "ADR136",
+      "date": "2026-12-09",
+      "title": "ADR136 — Le persone del cliente: l'admin del cliente gestisce gli account del suo tenant (fase 1, auth-service)",
+      "context": "I clienti dovevano chiedere agli admin EDG ogni nuovo account. Decisioni dell'utente: anche altri admin (mai ruoli personalizzati), password scelta dall'admin del cliente, limite di account per cliente come parametro (predefinito 4) che non vale per gli admin EDG, eliminazione solo degli account mai usati.",
+      "decision": "auth-service: migrazione 2026-12-07-persone-del-cliente.sql (tenants.maxAccounts nullable, permesso account.persone all'admin; eseguita); rotte /auth/persone (PersoneController, utils/persone.ts puro, schemas/personeSchemas.ts, requireClientTenant): elenco con attivi e limite, ruoli admin/operatore/guest/addetto, crea con password, modifica (mai il proprio ruolo), nuova password (chiude le sessioni), attivo on/off (riattivazione entro il limite), chiudi sessioni, elimina solo con lastLogin nullo. Limite = maxAccounts o ACCOUNT_PER_CLIENTE (4, limiti 1-1024), controllato con il tenant bloccato FOR UPDATE; contano solo gli attivi. Email già usata: solo \"Email non disponibile\". Prima di eliminare, clients/ModuliAccountClient chiama vigilo-service DELETE /internal/account/:id?tenant= (rotta interna nuova, app.use('/internal'), segreto dei servizi): la persona resta senza account; se Vigilo non risponde 503 e niente eliminazione. Registro con eventi auth.account_* (nuovo auth.account_sessions_closed) e testi per il cliente: compaiono nelle Attività (ADR133). Gateway: '/persone' tra le PROTECTED_AUTH_ROUTES. Il personale EDG (tenant di sistema, root compreso) riceve 403: gestisce da EDG Pro senza limite.",
+      "rationale": "Il cliente gestisce da solo le sue persone senza passare da EDG, con paletti chiari (tenant dal token, ruoli in lista, niente auto-modifiche, limite commerciale). Riusa ruoli globali, PasswordUtils, sessioni e Redis esistenti. Verifica dal vivo: prove/persone/prove-1.js 35/35 sui due gateway, pulizia verificata.",
       "status": "accepted"
     }
   ]

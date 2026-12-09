@@ -38,6 +38,7 @@ import { ModuleController } from './modules/auth/controllers/ModuleController';
 import { AssistenzaService } from './modules/auth/services/AssistenzaService';
 import { AssistenzaController } from './modules/auth/controllers/AssistenzaController';
 import { createAssistenzaRouter } from './modules/auth/routes/assistenza.routes';
+import { createPersoneRouter } from './modules/auth/routes/persone.routes';
 import { Router, Application, Request, Response, NextFunction } from 'express';
 import { installCrashHandlers, logger } from './services/logger';
 import { requestActor } from './services/requestActor';
@@ -252,6 +253,10 @@ const startServer = async () => {
     const assistenzaService = new AssistenzaService(AssistedSession, Account, Role, RolePermission, Tenant, moduleService);
     app.use('/auth/assistenza', createAssistenzaRouter(new AssistenzaController(assistenzaService), Tenant));
     console.log('   ✅ Router accesso assistito registrato (/auth/assistenza)');
+
+    // 5.1ter-ter LE PERSONE DEL CLIENTE (ADR136): l'amministratore del cliente gestisce i suoi account
+    app.use('/auth/persone', createPersoneRouter(Account, Role, Session, Tenant));
+    console.log('   ✅ Router persone del cliente registrato (/auth/persone)');
 
     // 5.1quater ROTTE INTERNE (ADR058): solo per gli altri servizi, fuori dal gateway
     app.use('/internal', createInternalRouter(Tenant, Account, TenantModule, moduleService, Role, RolePermission));

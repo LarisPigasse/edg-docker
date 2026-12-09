@@ -77,7 +77,7 @@ const AUTH_SERVICE = process.env.AUTH_SERVICE_URL || 'http://auth-service:3001';
 // Gli altri servizi (vigilo, system, log) sono in config/serviceRoutes.js
 
 // Route protette che richiedono JWT validation + gateway headers
-const PROTECTED_AUTH_ROUTES = ['/change-password', '/logout-all', '/me', '/sessions', '/blocked-users', '/users', '/accounts', '/tenants', '/modules', '/assistenza']; // '/modules': catalogo moduli (ADR047); '/assistenza': accesso assistito (ADR085)
+const PROTECTED_AUTH_ROUTES = ['/change-password', '/logout-all', '/me', '/sessions', '/blocked-users', '/users', '/accounts', '/tenants', '/modules', '/assistenza', '/persone']; // '/modules': catalogo moduli (ADR047); '/assistenza': accesso assistito (ADR085); '/persone': le persone del cliente (ADR136)
 
 // Eccezioni pubbliche dentro un prefisso protetto: lo scambio del codice monouso
 // dell'accesso assistito (il codice e' la credenziale, ADR085)
