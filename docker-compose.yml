@@ -338,11 +338,17 @@ services:
       - DIGEST_CRON=${DIGEST_CRON:-0 0 8 * * *}
       # riepilogo dell'uso di un tenant: giorni guardati, da 1 a 256 (fase 2 dei log, ADR117)
       - LOG_USO_GIORNI=${LOG_USO_GIORNI:-32}
+      # conservazione dei log (ADR137): giorni nel database prima dell'archivio mensile (256-2048) e ora del giro, il giorno 1
+      - LOG_CONSERVAZIONE_GIORNI=${LOG_CONSERVAZIONE_GIORNI:-512}
+      - LOG_ARCHIVIO_ORA=${LOG_ARCHIVIO_ORA:-3}
       - TZ=Europe/Rome
       - FRONTEND_URL=${FRONTEND_URL:-http://localhost:5173}
       # Destinatari alert: anagrafica in log-service, ripiego su EMAIL_ALERTS_TO di email-service (ADR038)
       # System health check
       - AUTH_SERVICE_URL=http://auth-service:3001
+    volumes:
+      # archivio dei log (ADR137): file .jsonl.gz per tenant e mese; va nei backup
+      - log-archivio:/app/archivio
     depends_on:
       - logger-mongo
     networks:
@@ -807,6 +813,8 @@ volumes:
   postgres-data:
     driver: local
   redis-data:
+    driver: local
+  log-archivio:
     driver: local
   vigilo-uploads:
     driver: local

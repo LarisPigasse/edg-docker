@@ -19,6 +19,9 @@
 //       Il tenant: { id, name, slug, isActive, isSystem, isDemo }. Serve a
 //       Vigilo per ricreare la demo solo su un tenant demo e per tenere le
 //       email degli avvisi dei tenant demo solo nell'app. 404 se non esiste.
+//   GET /internal/tenants/conservazione           (ADR137)
+//       Tutti i tenant, anche disattivati: [{ id, name, isSystem, logGiorni }].
+//       Serve a log-service per l'archiviazione mensile dei log.
 //   GET /internal/accounts?ids=1,2,3              (ADR088)
 //       Nome ed email degli account (al massimo 64): [{ id, nome, email }],
 //       nome = nome e cognome, altrimenti l'email (ADR081).
@@ -82,6 +85,15 @@ export const createInternalRouter = (
       config: attivazione?.config ?? null,
       tenant: tenant ? { nome: tenant.name, clienteUuid: tenant.clienteUuid ?? null } : null,
     });
+  });
+
+  // prima di /tenants/:id
+  router.get('/tenants/conservazione', async (_req: Request, res: Response) => {
+    const tutti = await Tenant.findAll({ attributes: ['id', 'name', 'isSystem', 'logGiorni'], order: [['id', 'ASC']] });
+    successResponse(
+      res,
+      tutti.map((t: any) => ({ id: t.id, name: t.name, isSystem: !!t.isSystem, logGiorni: t.logGiorni ?? null }))
+    );
   });
 
   router.get('/tenants/:id', validateParams(tenantParam), async (req: Request, res: Response) => {

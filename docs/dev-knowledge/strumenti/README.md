@@ -9,6 +9,9 @@ All'inizio di una nuova conversazione: `cp docs/dev-knowledge/strumenti/w.py ~/w
   `python3 ~/w.py edit <file>` (stdin JSON `[[vecchio, nuovo], ...]`, ogni vecchio una sola volta).
 - `comando.sh` — `bash comando.sh prove/x/prove.js [MODO=piano] > cmd.txt`: il testo per
   `exec-in-container` (gzip+base64, nessuna virgoletta esterna).
+- `pulizia-log.js` — svuota i log dell'ambiente **locale** (ADR137 a), nel container **log-service**:
+  `bash comando.sh pulizia-log.js [TENANT=2|PIATTAFORMA=1] [PRIMA_DEL=AAAA-MM-GG] [CATEGORIA=SYSTEM] [ESEGUI=1] > cmd.txt`.
+  Senza `ESEGUI=1` è solo un'anteprima per tenant e categoria; si rifiuta se `NODE_ENV` non è `development`.
 - `ui/` — analisi delle classi Tailwind prima di cambiare il modo di unirle (ADR127, L083): vedi `ui/README.md`.
 - `prove/` — script dal vivo. Quelli che richiedono `pg` (`b10b/*`, `demo/snapshot.js`,
   `demo/verifica.js`) vanno nel container **vigilo-service**; gli altri nel container **auth-service** (ha `jsonwebtoken`,

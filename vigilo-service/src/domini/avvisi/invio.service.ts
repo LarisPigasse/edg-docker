@@ -13,7 +13,8 @@
 //   - chi non ha account trova in fondo "Non ricevere più questi avvisi";
 //     se l'ha già chiesto, la consegna si risolve senza email (B8d-4);
 //   - tenant demo: l'avviso resta nell'app, la consegna si risolve senza
-//     email, salvo riaccensione a mano di root (ADR117 fase 4).
+//     email, salvo riaccensione a mano di root (ADR117 fase 4);
+//   - email sospese dal cliente o da EDG: come per la demo (invii/ferme.ts).
 // Gira a ogni giro delle email e subito dopo una generazione con email nuove,
 // un giro alla volta (segnalaInvio).
 // =============================================================================
@@ -31,7 +32,7 @@ import { invioEmail } from './invio';
 import { chiaveRecapito } from './recapiti';
 import { recapitiDi } from './recapiti.service';
 import { TIPO_LIBRERIA } from '../aggiornamenti/avvisoLibreria';
-import { MOTIVO_EMAIL_SPENTE, emailSpente } from '../demo/email';
+import { motivoEmailFerme } from '../invii/ferme';
 
 export interface EsitoInvio {
   inviate: number;
@@ -53,11 +54,11 @@ export async function inviaEmailSubito(adesso: Date = new Date()): Promise<Esito
     }
     return silenzio.get(idTenant)!;
   };
-  /** Tenant demo con le email spente (letto una volta per giro) */
-  const spente = new Map<number, boolean>();
-  const demoSpenta = async (idTenant: number) => {
-    if (!spente.has(idTenant)) spente.set(idTenant, await emailSpente(idTenant, adesso));
-    return spente.get(idTenant)!;
+  /** Perché le email del tenant sono ferme (demo o sospese), letto una volta per giro; null = partono */
+  const ferme = new Map<number, string | null>();
+  const motivoFerme = async (idTenant: number) => {
+    if (!ferme.has(idTenant)) ferme.set(idTenant, await motivoEmailFerme(idTenant, adesso));
+    return ferme.get(idTenant)!;
   };
 
   let ultimo = 0;
@@ -74,8 +75,9 @@ export async function inviaEmailSubito(adesso: Date = new Date()): Promise<Esito
     const preferenze = await preferenzeDi(lotto);
     const subito: Consegna[] = [];
     for (const c of lotto) {
-      if (await demoSpenta(c.idTenant)) {
-        await c.update({ stato: 'risolto', errore: MOTIVO_EMAIL_SPENTE });
+      const motivo = await motivoFerme(c.idTenant);
+      if (motivo) {
+        await c.update({ stato: 'risolto', errore: motivo });
         continue;
       }
       if (invioEmail(preferenzeDella(c, preferenze), c.avviso!.urgente) !== 'subito') continue;

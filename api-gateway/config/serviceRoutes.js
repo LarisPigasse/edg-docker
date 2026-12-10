@@ -46,6 +46,8 @@ const SERVICE_ROUTES = Object.freeze([
 
   // Gestione interna (nessun modulo)
   { prefix: '/api/system/health', target: LOG_SERVICE, upstream: '/api/system/health', module: null, service: 'log-service' },
+  // scarico dei file dell'archivio dei log (ADR137): a flusso, prima di /api/log
+  { prefix: '/api/log/archivio/file', target: LOG_SERVICE, upstream: '/api/log/archivio/file', module: null, service: 'log-service', stream: true },
   { prefix: '/api/log', target: LOG_SERVICE, upstream: '/api/log', module: null, service: 'log-service' },
   { prefix: '/api/alert', target: LOG_SERVICE, upstream: '/api/alert', module: null, service: 'log-service' },
   { prefix: '/api/system', target: SYSTEM_SERVICE, upstream: '/api', module: null, service: 'system-service' },

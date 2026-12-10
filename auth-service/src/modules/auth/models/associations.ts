@@ -48,6 +48,9 @@ export const setupAuthAssociations = (models: any[]) => {
   if (Account && Tenant) {
     Account.belongsTo(Tenant, { foreignKey: 'tenantId', as: 'tenant' });
     Tenant.hasMany(Account, { foreignKey: 'tenantId', as: 'accounts' });
+    // Chi ha creato l'account (EDG Pro o Persone e accessi): nessun vincolo nel
+    // database, se il creatore viene eliminato resta l'id
+    Account.belongsTo(Account, { foreignKey: 'createdByAccountId', as: 'creatoDa', constraints: false });
   }
 
   // Tenant hasMany TenantModule (ogni tenant ha MOLTI moduli attivi)

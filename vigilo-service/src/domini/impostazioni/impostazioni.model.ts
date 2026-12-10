@@ -12,6 +12,7 @@ import { sequelize } from '../../config/database';
 import { AUDIT, giorno, istante, json } from '../../core/db/colonne';
 import type { Giorno, Preavvisi, Tolleranza } from '../../regole';
 import { AVVISI_INIZIALI, type RegoleAnalisi, type RegoleAvvisi, type RegoleInterventi, type RegoleStima } from './limiti';
+import type { InviiDelTenant } from '../invii/invii';
 
 export { AVVISI_INIZIALI, type RegoleAvvisi };
 
@@ -70,6 +71,8 @@ export class ImpostazioniTenant extends Model<InferAttributes<ImpostazioniTenant
   declare analisi: CreationOptional<Partial<RegoleAnalisi>>;
   /** La demo creata qui (tenant demo, ADR117 fase 4); null = nessuna */
   declare demo: CreationOptional<DemoDelTenant | null>;
+  /** Email automatiche sospese dal cliente o da EDG (2026-12-10); null = mai sospese */
+  declare invii: CreationOptional<InviiDelTenant | null>;
   declare createdAt: CreationOptional<Date>;
   declare updatedAt: CreationOptional<Date>;
   declare creatoDa: CreationOptional<number | null>;
@@ -88,6 +91,7 @@ ImpostazioniTenant.init(
     stima: json(false, {}),
     analisi: json(false, {}),
     demo: json(true, null),
+    invii: json(true, null),
     createdAt: istante(false),
     updatedAt: istante(false),
     ...AUDIT,

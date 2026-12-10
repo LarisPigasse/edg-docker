@@ -3,6 +3,9 @@
 // =============================================================================
 import Joi from 'joi';
 
+import { LIMITI_ACCOUNT } from '../utils/persone';
+import { LIMITI_CONSERVAZIONE_LOG } from '../utils/conservazioneLog';
+
 // Slug: identificativo breve usato per il mapping dominio->tenant (ADR012).
 // Minuscolo, solo lettere/numeri/trattini, per restare compatibile con un
 // futuro uso come subdomain.
@@ -11,6 +14,23 @@ const slugPattern = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 // Cliente dell'anagrafica EDG (ADR058): riferimento "morbido" per UUID, il
 // record sta in system-service. null = nessun collegamento.
 const clienteUuid = Joi.string().guid().allow(null).label('Cliente');
+
+// Le persone del cliente (ADR136): account attivi massimi che l'amministratore
+// del cliente può avere; null = il predefinito del servizio (ACCOUNT_PER_CLIENTE)
+const maxAccounts = Joi.number()
+  .integer()
+  .min(LIMITI_ACCOUNT.minimo)
+  .max(LIMITI_ACCOUNT.massimo)
+  .allow(null)
+  .label('Account massimi');
+
+// Conservazione dei log (ADR137): giorni nel database prima dell'archivio; null = predefinito di log-service
+const logGiorni = Joi.number()
+  .integer()
+  .min(LIMITI_CONSERVAZIONE_LOG.minimo)
+  .max(LIMITI_CONSERVAZIONE_LOG.massimo)
+  .allow(null)
+  .label('Log conservati (giorni)');
 
 export const tenantSchemas = {
   create: Joi.object({
@@ -22,6 +42,8 @@ export const tenantSchemas = {
       'string.pattern.base': 'Lo slug può contenere solo lettere minuscole, numeri e trattini (es. "acme-spa")',
     }),
     clienteUuid,
+    maxAccounts,
+    logGiorni,
     defaultLocale: Joi.string().max(5).label('Lingua di default').default('it'),
     isActive: Joi.boolean().label('Stato attivo').default(true),
     // isSystem NON è esposto: un tenant creato via API non è mai di sistema.
@@ -34,6 +56,8 @@ export const tenantSchemas = {
       'string.pattern.base': 'Lo slug può contenere solo lettere minuscole, numeri e trattini (es. "acme-spa")',
     }),
     clienteUuid,
+    maxAccounts,
+    logGiorni,
     defaultLocale: Joi.string().max(5).label('Lingua di default'),
     isActive: Joi.boolean().label('Stato attivo'),
     // isSystem resta immutabile anche in update: mai accettato dal client.

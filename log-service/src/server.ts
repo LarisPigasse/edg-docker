@@ -10,6 +10,7 @@ import alertRoutes from "./routes/alertRoutes";
 import systemRoutes from "./routes/systemRoutes";
 import { ensureDefaultRules } from "./services/alerting/defaultRules";
 import { startDailyDigest } from "./services/reports/dailyDigest";
+import { avviaArchivioMensile } from "./services/archivio/job";
 import HealthMonitor from "./services/health/HealthMonitor";
 import { requestContextMiddleware } from "./services/requestContext";
 
@@ -82,6 +83,7 @@ const startServer = async () => {
 
     // Riepilogo giornaliero via email (ADR046)
     startDailyDigest();
+    avviaArchivioMensile();
 
     // Avvio server
     app.listen(PORT, () => {

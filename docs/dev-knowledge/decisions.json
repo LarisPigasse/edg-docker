@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-09",
+  "lastUpdated": "2026-12-10",
   "decisions": [
     {
       "id": "ADR001",
@@ -1223,6 +1223,15 @@
       "context": "I clienti dovevano chiedere agli admin EDG ogni nuovo account. Decisioni dell'utente: anche altri admin (mai ruoli personalizzati), password scelta dall'admin del cliente, limite di account per cliente come parametro (predefinito 4) che non vale per gli admin EDG, eliminazione solo degli account mai usati.",
       "decision": "auth-service: migrazione 2026-12-07-persone-del-cliente.sql (tenants.maxAccounts nullable, permesso account.persone all'admin; eseguita); rotte /auth/persone (PersoneController, utils/persone.ts puro, schemas/personeSchemas.ts, requireClientTenant): elenco con attivi e limite, ruoli admin/operatore/guest/addetto, crea con password, modifica (mai il proprio ruolo), nuova password (chiude le sessioni), attivo on/off (riattivazione entro il limite), chiudi sessioni, elimina solo con lastLogin nullo. Limite = maxAccounts o ACCOUNT_PER_CLIENTE (4, limiti 1-1024), controllato con il tenant bloccato FOR UPDATE; contano solo gli attivi. Email già usata: solo \"Email non disponibile\". Prima di eliminare, clients/ModuliAccountClient chiama vigilo-service DELETE /internal/account/:id?tenant= (rotta interna nuova, app.use('/internal'), segreto dei servizi): la persona resta senza account; se Vigilo non risponde 503 e niente eliminazione. Registro con eventi auth.account_* (nuovo auth.account_sessions_closed) e testi per il cliente: compaiono nelle Attività (ADR133). Gateway: '/persone' tra le PROTECTED_AUTH_ROUTES. Il personale EDG (tenant di sistema, root compreso) riceve 403: gestisce da EDG Pro senza limite.",
       "rationale": "Il cliente gestisce da solo le sue persone senza passare da EDG, con paletti chiari (tenant dal token, ruoli in lista, niente auto-modifiche, limite commerciale). Riusa ruoli globali, PasswordUtils, sessioni e Redis esistenti. Verifica dal vivo: prove/persone/prove-1.js 35/35 sui due gateway, pulizia verificata.",
+      "status": "accepted"
+    },
+    {
+      "id": "ADR137",
+      "date": "2026-12-10",
+      "title": "Log: archiviazione mensile per tenant su file e conservazione per tenant",
+      "context": "I log di log-service (Mongo) crescono senza limiti; l'utente vuole poterli eliminare, con un limite di conservazione personalizzabile per tenant, senza perdere definitivamente quello che si toglie.",
+      "decision": "Conservazione in giorni per tenant (valore del tenant, null = predefinito del servizio, minimo e massimo invalicabili); i log senza tenant seguono il predefinito. Una volta al mese (notte del giorno 1) si archiviano i mesi interi tutti oltre il limite: un file JSON Lines gzip per tenant e mese (archivio-log/<tenant>/<anno>/<anno-mese>.jsonl.gz, piattaforma/ per i log senza tenant) su un volume Docker dedicato incluso nei backup; scrittura su file temporaneo, rilettura e conteggio, rinomina, solo dopo cancellazione degli stessi eventi; un evento riassuntivo per ogni archiviazione. Abbassare il limite mostra un'anteprima con conferma (niente tempo di ripensamento: i log restano nell'archivio). Gli archivi si eliminano solo a mano (root); pro-frontend, solo root: elenco per tenant, scarico ed eliminazione. Nessun ricaricamento nel database: i file si consultano solo se strettamente necessario. In più, subito, uno script di pulizia dei log dell'ambiente locale.",
+      "rationale": "L'archivio rende recuperabile una cancellazione sbagliata e toglie il bisogno di un periodo di ripensamento; il ritmo mensile e un file per tenant e mese tengono pochi file ordinati (circa 12 per tenant l'anno); gzip riduce lo spazio a circa un decimo restando testo; la sequenza scrivi-verifica-cancella non perde dati se il processo si interrompe. Il ricaricamento nel database non vale la candela (scelta dell'utente).",
       "status": "accepted"
     }
   ]

@@ -17,6 +17,20 @@ import { Request, Response, NextFunction } from 'express';
 const SYSTEM_TENANT_MODULES = new Set(['sistema']);
 
 // ---------------------------------------------------------------------------
+// requireRoot(): solo root del tenant di sistema (permesso '*'), es. l'archivio
+// dei log (ADR137). Da usare dopo requireAuth.
+// ---------------------------------------------------------------------------
+export function requireRoot() {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    if (req.user?.systemTenant === true && (req.user.permissions ?? []).includes('*')) {
+      next();
+      return;
+    }
+    res.status(403).json({ message: 'Riservato a root' });
+  };
+}
+
+// ---------------------------------------------------------------------------
 // requirePermission(module, action)
 // Verifica che req.user abbia il permesso "module.action".
 // Supporta wildcard: "*" (superuser), "module.*" (accesso completo al modulo)

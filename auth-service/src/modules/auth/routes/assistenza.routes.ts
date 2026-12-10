@@ -4,7 +4,10 @@
 // =============================================================================
 //   POST   /scambio   pubblica: il codice monouso e' la credenziale
 //   POST   /fine      token assistito: esce dalla sessione
-//   GET    /          personale EDG con 'sistema.assistenza': elenco (?aperte, ?limit, ?tenantId)
+//   GET    /          personale EDG con 'sistema.assistenza': elenco (?aperte, ?limit,
+//                      ?tenantId, ?operatoreId, ?giorni)
+//   GET    /filtri    personale EDG con 'sistema.assistenza': tenant e operatori
+//                      presenti negli accessi, per i filtri dell'elenco
 //   GET    /account   personale EDG con 'sistema.assistenza': account del tenant
 //                      fra cui scegliere per l'Assistenza (AA4)
 //   POST   /          personale EDG con 'sistema.assistenza': apre e dà il codice
@@ -50,6 +53,7 @@ export const createAssistenzaRouter = (controller: AssistenzaController, tenantM
 
   const personaleEdg = [authenticate, requireSystemTenant(tenantModel), requirePermission('sistema', 'assistenza')];
   router.get('/', ...personaleEdg, validateQuery(assistenzaSchemas.elenco), controller.elenco);
+  router.get('/filtri', ...personaleEdg, controller.filtri);
   router.get('/account', ...personaleEdg, validateQuery(assistenzaSchemas.accountTenant), controller.accountTenant);
   router.post('/', ...personaleEdg, validateBody(assistenzaSchemas.apri), controller.apri);
   router.delete('/:id', ...personaleEdg, validateParams(assistenzaSchemas.idParam), controller.chiudi);

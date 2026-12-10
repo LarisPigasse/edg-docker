@@ -10,6 +10,8 @@
 //   GET    /piattaforma/tenant/:idTenant/demo   demo: com'è stata creata, lavoro in corso, settori (ADR117 fase 4)
 //   POST   /piattaforma/tenant/:idTenant/demo   crea o ricrea — solo root, tenant demo; { settore, conferma: idTenant }; 202
 //   PATCH  /piattaforma/tenant/:idTenant/demo/email  riaccende le email per { ore } (0 = solo nell'app) — solo root
+//   GET    /piattaforma/tenant/:idTenant/invii  email automatiche: sospese dal cliente o da EDG?
+//   PATCH  /piattaforma/tenant/:idTenant/invii  { sospese } la parte di EDG — solo root (2026-12-10)
 // La conferma ripete l'id del tenant: una chiamata sbagliata non cancella niente.
 // Mai in accesso assistito, mai il tenant di sistema (servizio).
 // La gestione dei tipi di fornitore (/piattaforma/fornitori/tipi, solo root)
@@ -24,6 +26,8 @@ import { ValidationError } from '../../core/utils/errors';
 import { forbidden, successResponse } from '../../core/utils/response';
 import { PARAMETRI } from '../../core/parametri';
 import { creaDemo, riaccendiEmail, statoDemo } from '../demo/demo.service';
+import { corpoInvii } from '../invii/invii.routes';
+import { cambiaInvii, leggiInvii } from '../invii/invii.service';
 import { libreriaPerEdg, settoriDellaLibreria } from '../libreria/libreria.service';
 import { eliminaDatiTenant, riepilogoDati } from './piattaforma.service';
 import { MODI_ELIMINAZIONE, type ModoEliminazione } from './tabelle';
@@ -99,6 +103,23 @@ piattaformaRoutes.post(
     if (Number(req.body.conferma) !== idTenant) throw new ValidationError('La conferma non corrisponde al tenant: la demo non è partita');
     const lavoro = await creaDemo(contestoDi(req), idTenant, String(req.body.settore));
     res.status(202).json({ success: true, data: lavoro, message: `Demo ${lavoro.nome} in preparazione` });
+  }
+);
+
+piattaformaRoutes.get('/piattaforma/tenant/:idTenant/invii', personaleEdgTenant, validateParams(paramTenant), async (req: Request, res: Response) => {
+  successResponse(res, await leggiInvii(Number(req.params.idTenant)));
+});
+
+piattaformaRoutes.patch(
+  '/piattaforma/tenant/:idTenant/invii',
+  personaleEdgTenant,
+  soloRoot(),
+  validateParams(paramTenant),
+  validateBody(corpoInvii),
+  async (req: Request, res: Response) => {
+    const sospese = req.body.sospese === true;
+    const esito = await cambiaInvii(contestoDi(req), Number(req.params.idTenant), 'edg', sospese);
+    successResponse(res, esito, sospese ? 'Email del cliente sospese' : 'Email del cliente riprese');
   }
 );
 

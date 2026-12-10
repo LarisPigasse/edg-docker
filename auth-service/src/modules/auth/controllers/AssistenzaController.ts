@@ -53,8 +53,23 @@ export class AssistenzaController {
   });
 
   elenco: Handler = this.handle('auth.assistenza_elenco', async (req, res) => {
-    const { aperte, limit, tenantId } = req.query as unknown as { aperte?: boolean; limit?: number; tenantId?: number };
-    successResponse(res, await this.service.elenco({ aperte, limit, tenantId: tenantId ? Number(tenantId) : undefined }));
+    const { aperte, limit, tenantId, operatoreId, giorni } = req.query as unknown as {
+      aperte?: boolean;
+      limit?: number;
+      tenantId?: number;
+      operatoreId?: number;
+      giorni?: number;
+    };
+    const numero = (v: unknown) => (v ? Number(v) : undefined);
+    successResponse(
+      res,
+      await this.service.elenco({ aperte, limit, tenantId: numero(tenantId), operatoreId: numero(operatoreId), giorni: numero(giorni) })
+    );
+  });
+
+  /** Le scelte per i filtri dell'elenco: tenant e operatori che compaiono negli accessi */
+  filtri: Handler = this.handle('auth.assistenza_filtri', async (_req, res) => {
+    successResponse(res, await this.service.filtri());
   });
 
   /** AA5: gli accessi dell'assistenza EDG nel tenant di chi chiede (amministratore del cliente) */

@@ -3,7 +3,7 @@
   "modules": {
     "auth-service": {
       "status": "stable",
-      "notes": "ADR136 fase 1: /auth/persone per l'admin del cliente (limite maxAccounts/ACCOUNT_PER_CLIENTE 4), migrazione eseguita, prova 35/35. Prossimo: pagina in app-frontend.",
+      "notes": "ADR136 fasi 1-3: /auth/persone per l'admin del cliente; maxAccounts del tenant (1-1024 o predefinito 4) da EDG Pro, GET /auth/tenants/limiti. Prove persone 35/35 e 17/17.",
       "lastUpdated": "2026-12-09"
     },
     "log-service": {

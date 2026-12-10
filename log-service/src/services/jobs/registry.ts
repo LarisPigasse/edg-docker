@@ -62,6 +62,15 @@ export const EXPECTED_JOBS: ExpectedJob[] = [
     graceMs: HOUR_MS,
   },
   {
+    // ADR137: il giorno 1 alle LOG_ARCHIVIO_ORA; i mesi durano fino a 31 giorni
+    id: 'log.archivio-mensile',
+    name: 'Archiviazione mensile dei log',
+    service: 'log-service',
+    schedule: 'il giorno 1 di ogni mese alle 03:00 (LOG_ARCHIVIO_ORA)',
+    everyMs: 31 * 24 * HOUR_MS,
+    graceMs: 24 * HOUR_MS,
+  },
+  {
     id: 'report.daily-digest',
     name: 'Riepilogo giornaliero via email',
     service: 'log-service',

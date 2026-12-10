@@ -38,7 +38,8 @@ COPY --from=builder /app/package.json /app/package-lock.json ./
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/node_modules ./node_modules
 
-RUN mkdir -p logs && chown -R appuser:appgroup /app
+# archivio: punto di montaggio del volume log-archivio (ADR137), dell'utente del servizio
+RUN mkdir -p logs archivio && chown -R appuser:appgroup /app
 
 USER appuser
 

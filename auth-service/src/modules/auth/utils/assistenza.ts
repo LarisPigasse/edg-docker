@@ -64,6 +64,9 @@ export const PERSONALE_EDG = 'Personale EDG';
 /** Accessi dell'assistenza mostrati al cliente (AA5): al massimo, e predefinito */
 export const LIMITI_ACCESSI_CLIENTE = { predefiniti: 64, massimo: 64 } as const;
 
+/** Elenco per il personale EDG: periodo in giorni (filtro "ultimi N giorni") */
+export const PERIODO_ASSISTENZE = { minimo: 1, massimo: 256 } as const;
+
 /**
  * Un accesso come lo vede il cliente (AA5): del personale EDG solo nome e
  * cognome, mai l'email (se non ci sono, "Personale EDG").

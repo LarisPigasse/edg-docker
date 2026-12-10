@@ -124,11 +124,21 @@ export class AccountController {
     return checkActorLimits(req, this.Role, target, newRoleId);
   }
 
-  /** Proiezione comune a list/get/create/update: ruolo e tenant inclusi, campi sensibili esclusi. */
+  /**
+   * Proiezione comune a list/get/create/update: ruolo e tenant inclusi, campi
+   * sensibili esclusi; più chi ha creato l'account e se è del tenant di sistema
+   * (EDG) o del cliente.
+   */
   private get includeRoleAndTenant() {
     return [
       { model: this.Role, as: 'role', ...ACCOUNT_INCLUDE_ROLE },
       { model: this.Tenant, as: 'tenant', ...ACCOUNT_INCLUDE_TENANT },
+      {
+        model: this.Account,
+        as: 'creatoDa',
+        attributes: ['id', 'email', 'firstName', 'lastName'],
+        include: [{ model: this.Tenant, as: 'tenant', attributes: ['isSystem'] }],
+      },
     ];
   }
 
@@ -282,6 +292,7 @@ export class AccountController {
         accountType,
         entityId: entityId ?? null,
         isActive: true,
+        createdByAccountId: (req as any).accountId ?? null,
         // Account provisionato direttamente da root, non da autoregistrazione:
         // non serve il giro di verifica email.
         isVerified: true,

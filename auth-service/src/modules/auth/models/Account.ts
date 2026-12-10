@@ -113,6 +113,12 @@ export const createAccountModel = (sequelize: Sequelize) => {
         field: 'blockReason',
         comment: 'Motivo del blocco',
       },
+      createdByAccountId: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+        field: 'createdByAccountId',
+        comment: 'Account che ha creato questo account (EDG Pro o Persone e accessi); null = sconosciuto',
+      },
     },
     {
       tableName: 'accounts',
@@ -137,6 +143,7 @@ export const createAccountModel = (sequelize: Sequelize) => {
         { fields: ['email'], name: 'idx_email' },
         { fields: ['isActive', 'accountType'], name: 'idx_active_type' },
         { fields: ['lastLogin'], name: 'idx_last_login' },
+        { fields: ['createdByAccountId'], name: 'idx_created_by' },
       ],
     }
   );

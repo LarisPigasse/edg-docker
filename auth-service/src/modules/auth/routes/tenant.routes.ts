@@ -9,6 +9,7 @@ import { tenantSchemas } from '../schemas/tenantSchemas';
 import { conflict, errorResponse, notFound, successResponse } from '../utils/response';
 import { logger, snapshot } from '../../../services/logger';
 import { requestActor } from '../../../services/requestActor';
+import { LIMITI_ACCOUNT, accountPerCliente } from '../utils/persone';
 
 /**
  * Router di gestione Tenant (menu "SISTEMA" su pro-frontend).
@@ -46,6 +47,10 @@ export const createTenantRouter = (Tenant: any): Router => {
   router.use(authenticate, requireSystemTenant(Tenant));
 
   router.get('/', canManageTenants, h.list);
+  // ADR136: il limite di account del cliente quando il tenant non ne ha uno suo, e i limiti invalicabili
+  router.get('/limiti', canManageTenants, (_req: Request, res: Response) => {
+    successResponse(res, { accountPerCliente: accountPerCliente(), minimo: LIMITI_ACCOUNT.minimo, massimo: LIMITI_ACCOUNT.massimo });
+  });
   router.get('/:id', canManageTenants, validateParams(commonSchemas.intParam), h.getById);
   router.post('/', canManageTenants, validateBody(tenantSchemas.create), h.create);
   router.put(

@@ -3,7 +3,7 @@
 // =============================================================================
 import Joi from 'joi';
 import { MODI_ASSISTENZA } from '../types/assistenza.types';
-import { LIMITI_ACCESSI_CLIENTE } from '../utils/assistenza';
+import { LIMITI_ACCESSI_CLIENTE, PERIODO_ASSISTENZE } from '../utils/assistenza';
 
 export const assistenzaSchemas = {
   apri: Joi.object({
@@ -37,6 +37,10 @@ export const assistenzaSchemas = {
     limit: Joi.number().integer().min(1).max(256).default(64),
     /** Solo le sessioni in questo tenant (scheda del tenant) */
     tenantId: Joi.number().integer().positive(),
+    /** Solo quelle aperte da questo account del personale EDG */
+    operatoreId: Joi.number().integer().positive(),
+    /** Solo quelle iniziate negli ultimi N giorni */
+    giorni: Joi.number().integer().min(PERIODO_ASSISTENZE.minimo).max(PERIODO_ASSISTENZE.massimo),
   }),
 
   /** AA5: quanti accessi mostrare al cliente */

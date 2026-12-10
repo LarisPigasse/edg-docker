@@ -390,11 +390,13 @@ export class AssistenzaService {
   // ===========================================================================
 
   /** tenantId: solo le sessioni in quel tenant (scheda del tenant, ADR117 fase 6) */
-  async elenco(filtro: { aperte?: boolean; limit?: number; tenantId?: number }): Promise<AssistenzaView[]> {
+  async elenco(filtro: { aperte?: boolean; limit?: number; tenantId?: number; operatoreId?: number; giorni?: number }): Promise<AssistenzaView[]> {
     await this.chiudiScadute();
     const where: Record<string, unknown> = {};
     if (filtro.aperte) where.endedAt = null;
     if (filtro.tenantId) where.tenantId = filtro.tenantId;
+    if (filtro.operatoreId) where.operatorAccountId = filtro.operatoreId;
+    if (filtro.giorni) where.startedAt = { [Op.gte]: new Date(Date.now() - filtro.giorni * 86_400_000) };
     const righe = await this.assistedSessionModel.findAll({
       where,
       include: this.include(),
@@ -402,6 +404,30 @@ export class AssistenzaService {
       limit: filtro.limit ?? 64,
     });
     return righe.map((r: any) => this.vista(r));
+  }
+
+  /**
+   * Le scelte dei filtri dell'elenco: i tenant in cui si è entrati e chi del
+   * personale EDG è entrato, così ogni scelta porta almeno a una riga
+   */
+  async filtri(): Promise<{ tenant: { id: number; nome: string }[]; operatori: { id: number; nome: string; email: string }[] }> {
+    const distinti = async (colonna: string): Promise<number[]> =>
+      (
+        await this.assistedSessionModel.findAll({
+          attributes: [[this.assistedSessionModel.sequelize.fn('DISTINCT', this.assistedSessionModel.sequelize.col(colonna)), 'id']],
+          raw: true,
+        })
+      ).map((r: { id: number }) => r.id);
+    const [idTenant, idOperatori] = await Promise.all([distinti('tenantId'), distinti('operatorAccountId')]);
+    const [tenant, operatori] = await Promise.all([
+      idTenant.length ? this.tenantModel.findAll({ where: { id: idTenant }, attributes: ['id', 'name'] }) : [],
+      idOperatori.length ? this.accountModel.findAll({ where: { id: idOperatori }, attributes: ['id', 'email', 'firstName', 'lastName'] }) : [],
+    ]);
+    const perNome = (a: { nome: string }, b: { nome: string }) => a.nome.localeCompare(b.nome, 'it');
+    return {
+      tenant: tenant.map((t: any) => ({ id: t.id, nome: t.name })).sort(perNome),
+      operatori: operatori.map((a: any) => ({ id: a.id, nome: nomeAccount(a), email: a.email })).sort(perNome),
+    };
   }
 
   // ===========================================================================

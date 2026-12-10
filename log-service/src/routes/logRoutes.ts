@@ -2,10 +2,11 @@
 import express from "express";
 import { apiKeyAuth } from "../middleware/authMiddleware";
 import { requireAuth } from "../middleware/auth";
-import { requirePermission } from "../middleware/rbac";
+import { requirePermission, requireRoot } from "../middleware/rbac";
 import * as logController from "../controllers/logController";
 import * as usoController from "../controllers/usoController";
 import * as attivitaController from "../controllers/attivitaController";
+import * as archivioController from "../controllers/archivioController";
 
 const router = express.Router();
 
@@ -30,5 +31,13 @@ router.get("/uso/tenant", requireAuth, requirePermission('sistema', 'logs'), uso
 // il tenant è quello del token, solo una lista ammessa di eventi
 router.get("/attivita", requireAuth, requirePermission('account', 'attivita'), attivitaController.attivitaDelTenant);
 router.get("/attivita/persone", requireAuth, requirePermission('account', 'attivita'), attivitaController.personeDelTenant);
+
+// Archivio dei log (ADR137): limiti e anteprima per chi gestisce i tenant, il resto solo root
+router.get("/archivio/limiti", requireAuth, requirePermission('sistema', 'tenant'), archivioController.limiti);
+router.get("/archivio/anteprima", requireAuth, requirePermission('sistema', 'tenant'), archivioController.anteprimaArchivio);
+router.get("/archivio", requireAuth, requireRoot(), archivioController.elenco);
+router.post("/archivio/esegui", requireAuth, requireRoot(), archivioController.esegui);
+router.get("/archivio/file/:tenant/:mese", requireAuth, requireRoot(), archivioController.scarica);
+router.delete("/archivio/file/:tenant/:mese", requireAuth, requireRoot(), archivioController.elimina);
 
 export default router;

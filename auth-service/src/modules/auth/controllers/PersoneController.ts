@@ -163,6 +163,7 @@ export class PersoneController {
             entityId: null,
             isActive: true,
             isVerified: true,
+            createdByAccountId: this.idChiama(req),
           },
           { transaction: t }
         );

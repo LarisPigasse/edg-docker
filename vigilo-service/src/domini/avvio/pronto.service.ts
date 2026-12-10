@@ -13,7 +13,7 @@ import { configModulo, nomiAccount } from '../../core/clients/authClient';
 import { contattiAnagrafica, type ContattiAnagrafica } from '../../core/clients/systemClient';
 import { inviaEmail } from '../../core/clients/emailClient';
 import { logger } from '../../core/services/logger';
-import { emailSpente } from '../demo/email';
+import { motivoEmailFerme } from '../invii/ferme';
 import { ModelloSettore } from '../modelli';
 import { destinatariPronto, nomeProprio } from './pronto';
 
@@ -39,8 +39,8 @@ async function chiHaAvviato(ctx: Contesto): Promise<string> {
 export async function notificaVigiloPronto(ctx: Contesto, dati: DatiPronto): Promise<void> {
   const meta: Record<string, unknown> = { idTenant: ctx.idTenant };
   try {
-    // tenant demo: nessuna email "Vigilo è pronto" (ADR117 fase 4)
-    if (await emailSpente(ctx.idTenant)) return;
+    // tenant demo o email sospese: nessuna email "Vigilo è pronto"
+    if (await motivoEmailFerme(ctx.idTenant)) return;
     const daEdg = !!ctx.utente.assistenza;
     const attivazione = await configModulo(ctx.idTenant);
     const clienteUuid = attivazione.tenant?.clienteUuid ?? null;

@@ -55,6 +55,12 @@ export const createTenantModel = (sequelize: Sequelize) => {
         field: 'maxAccounts',
         comment: 'Account attivi massimi del cliente (persone del cliente); NULL = predefinito ACCOUNT_PER_CLIENTE',
       },
+      logGiorni: {
+        type: DataTypes.INTEGER.UNSIGNED,
+        allowNull: true,
+        field: 'logGiorni',
+        comment: 'Giorni di conservazione dei log nel database (ADR137); NULL = predefinito di log-service',
+      },
       isActive: {
         type: DataTypes.BOOLEAN,
         allowNull: false,
