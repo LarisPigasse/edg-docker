@@ -83,6 +83,11 @@ export class ModuleController {
   // ATTIVAZIONI PER TENANT
   // ===========================================================================
 
+  /** La situazione di un modulo presso i clienti */
+  situazione: Handler = this.handle('module.situazione', async (req, res) => {
+    successResponse(res, await this.activations.situazione(req.params.key as string));
+  });
+
   listForTenant: Handler = this.handle('module.activation.list', async (req, res) => {
     successResponse(res, await this.activations.listForTenant(Number(req.params.tenantId)));
   });

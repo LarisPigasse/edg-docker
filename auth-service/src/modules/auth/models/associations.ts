@@ -9,6 +9,7 @@ export const setupAuthAssociations = (models: any[]) => {
   const TenantModule = models.find(m => m.name === 'TenantModule');
   const Module = models.find(m => m.name === 'Module');
   const AssistedSession = models.find(m => m.name === 'AssistedSession');
+  const ModuleReminder = models.find(m => m.name === 'ModuleReminder');
 
   // ============================================================================
   // ASSOCIAZIONI BASE (Account - Session - ResetToken)
@@ -70,6 +71,12 @@ export const setupAuthAssociations = (models: any[]) => {
   }
 
   // Chi ha concesso l'attivazione (NULL se l'account e' stato eliminato)
+  // Promemoria delle scadenze (2026-12-10): niente vincoli nel database, solo la lettura insieme
+  if (TenantModule && ModuleReminder) {
+    TenantModule.hasMany(ModuleReminder, { foreignKey: 'tenantModuleId', as: 'promemoria', constraints: false });
+    ModuleReminder.belongsTo(TenantModule, { foreignKey: 'tenantModuleId', as: 'attivazione', constraints: false });
+  }
+
   if (Account && TenantModule) {
     TenantModule.belongsTo(Account, { foreignKey: 'grantedBy', as: 'grantor' });
   }

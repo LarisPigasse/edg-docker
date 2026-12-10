@@ -253,6 +253,12 @@ services:
       # Le persone del cliente (ADR136): account attivi predefiniti per cliente (1-1024)
       ACCOUNT_PER_CLIENTE: 4
       VIGILO_SERVICE_URL: http://vigilo-service:3006
+      # promemoria delle scadenze dei moduli: soglie in giorni prima della fine, preavviso dell'eliminazione dei dati, ora del giro
+      MODULI_PROMEMORIA_SOGLIE: ${MODULI_PROMEMORIA_SOGLIE:-32,8,1}
+      MODULI_PROMEMORIA_ELIMINAZIONE: ${MODULI_PROMEMORIA_ELIMINAZIONE:-8}
+      MODULI_PROMEMORIA_ORA: ${MODULI_PROMEMORIA_ORA:-9}
+      SYSTEM_SERVICE_URL: http://system-service:3004
+      APP_FRONTEND_URL: ${APP_FRONTEND_URL:-https://app.expressdeliverygroup.com}
       FRONTEND_URL: ${FRONTEND_URL}
       SERVICE_NAME: EDG Auth Service
       PORT: 3001

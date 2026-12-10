@@ -1,0 +1,12 @@
+{{oggetto}}
+
+Ciao {{nome}},
+
+{{evidenza}}
+
+{{#each paragrafi}}{{this}}
+
+{{/each}}{{#if link}}{{linkTesto}}: {{link}}
+
+{{/if}}Email automatica della piattaforma EDG.
+© {{year}} Express Delivery Group

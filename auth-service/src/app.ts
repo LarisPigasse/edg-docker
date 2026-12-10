@@ -15,6 +15,7 @@ import {
   createTenantModuleModel,
   createModuleModel,
   createAssistedSessionModel,
+  createModuleReminderModel,
   setupAuthAssociations,
 } from './modules/auth/models';
 
@@ -33,6 +34,8 @@ import {
 } from './modules/auth/routes/module.routes';
 import { ModuleCatalogService } from './modules/auth/services/ModuleCatalogService';
 import { ModuleActivationService } from './modules/auth/services/ModuleActivationService';
+import { ModuleReminderService } from './modules/auth/services/ModuleReminderService';
+import { oraPromemoria } from './modules/auth/utils/promemoriaModuli';
 import { ModuleHomeService } from './modules/auth/services/ModuleHomeService';
 import { ModuleController } from './modules/auth/controllers/ModuleController';
 import { AssistenzaService } from './modules/auth/services/AssistenzaService';
@@ -80,6 +83,7 @@ const AuthModuleConfig: ServerModule = {
     createSessionModel,
     createResetTokenModel,
     createAssistedSessionModel, // ADR085: accesso assistito
+    createModuleReminderModel, // promemoria delle scadenze dei moduli (2026-12-10)
   ],
   associations: setupAuthAssociations,
 };
@@ -169,8 +173,9 @@ const startServer = async () => {
     const TenantModule = models.find((m: any) => m.name === 'TenantModule');
     const Module = models.find((m: any) => m.name === 'Module');
     const AssistedSession = models.find((m: any) => m.name === 'AssistedSession');
+    const ModuleReminder = models.find((m: any) => m.name === 'ModuleReminder');
 
-    if (!Account || !Session || !ResetToken || !Role || !RolePermission || !Tenant || !TenantModule || !Module || !AssistedSession) {
+    if (!Account || !Session || !ResetToken || !Role || !RolePermission || !Tenant || !TenantModule || !Module || !AssistedSession || !ModuleReminder) {
       throw new Error('Errore: modelli richiesti non trovati dopo inizializzazione');
     }
     console.log('  Tutti i modelli trovati');
@@ -238,7 +243,7 @@ const startServer = async () => {
 
     // 5.1ter GESTIONE MODULI (ADR047): catalogo e attivazioni per tenant
     console.log('\n🔧 [APP] Fase 8.1ter: Creazione e registrazione router moduli');
-    const moduleActivationService = new ModuleActivationService(Module, TenantModule, Tenant, moduleService);
+    const moduleActivationService = new ModuleActivationService(Module, TenantModule, Tenant, moduleService, ModuleReminder);
     const moduleController = new ModuleController(
       new ModuleCatalogService(Module),
       moduleActivationService,
@@ -289,6 +294,21 @@ const startServer = async () => {
     cron.schedule('8 0 * * *', expireModules, { timezone: 'Europe/Rome' });
     console.log('   ✅ Cron job scadenza moduli registrato (ogni giorno alle 00:08 Europe/Rome)');
     if (process.env.CRON_RUN_ON_START === 'true') void expireModules();
+
+    // 5.4 CRON JOB — promemoria delle scadenze dei moduli (2026-12-10)
+    // Ogni giorno alle MODULI_PROMEMORIA_ORA (9, Europe/Rome), dopo la scadenza notturna
+    const moduleReminderService = new ModuleReminderService(TenantModule, Tenant, Module, Account, Role, ModuleReminder);
+    const remindModules = () =>
+      runJob('auth.module-reminders', 'Promemoria scadenze moduli', async () => {
+        const e = await moduleReminderService.esegui();
+        const totale = e.inviati + e.falliti + e.senzaDestinatari;
+        return totale === 0
+          ? 'nessun promemoria dovuto'
+          : `${e.inviati} mandati, ${e.falliti} non riusciti (si riprova domani), ${e.senzaDestinatari} senza destinatari`;
+      });
+    cron.schedule(`0 ${oraPromemoria()} * * *`, remindModules, { timezone: 'Europe/Rome' });
+    console.log(`   ✅ Cron job promemoria moduli registrato (ogni giorno alle ${oraPromemoria()}:00 Europe/Rome)`);
+    if (process.env.CRON_RUN_ON_START === 'true') void remindModules();
 
     // 6. CRITICO: Registra error handlers DOPO le route!
     console.log('\n [APP] Fase 9: Registrazione error handlers (404, 500)');

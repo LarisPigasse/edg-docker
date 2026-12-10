@@ -5,6 +5,8 @@
 //   /auth/modules                          catalogo
 //     GET    /            sistema.moduli    (admin e root: serve per scegliere cosa attivare)
 //     GET    /:key        sistema.moduli
+//     GET    /:key/attivazioni  sistema.moduli  la situazione presso i clienti:
+//                         tipo, periodo, giorni rimasti, promemoria inviati
 //     POST   /            root
 //     PUT    /:key        root
 //     DELETE /:key        root              (solo se mai attivato: altrimenti si dismette)
@@ -37,6 +39,7 @@ export const createModuleCatalogRouter = (controller: ModuleController, tenantMo
 
   router.get('/', canManageModules, controller.listCatalog);
   router.get('/:key', canManageModules, validateParams(moduleSchemas.keyParam), controller.getCatalog);
+  router.get('/:key/attivazioni', canManageModules, validateParams(moduleSchemas.keyParam), controller.situazione);
   router.post('/', requireRoot(), validateBody(moduleSchemas.catalogCreate), controller.createCatalog);
   router.put(
     '/:key',

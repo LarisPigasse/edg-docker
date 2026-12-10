@@ -17,7 +17,8 @@ export type EmailTemplate =
   // ADR092: un avviso di Vigilo da far sapere subito (urgenti, o chi vuole tutto subito)
   | 'vigilo/avviso'
   // ADR093: il riepilogo giornaliero o settimanale degli avvisi di Vigilo
-  | 'vigilo/riepilogo';
+  | 'vigilo/riepilogo'
+  | 'moduli/promemoria';
 
 /**
  * Livelli di severità per alert

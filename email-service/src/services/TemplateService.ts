@@ -75,6 +75,7 @@ export class TemplateService {
       'vigilo/pronto-edg',
       'vigilo/avviso',
       'vigilo/riepilogo',
+      'moduli/promemoria',
     ];
 
     templates.forEach(template => {

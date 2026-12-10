@@ -37,6 +37,15 @@ export const EXPECTED_JOBS: ExpectedJob[] = [
     graceMs: HOUR_MS,
   },
   {
+    // promemoria delle scadenze dei moduli (2026-12-10): ai clienti e all'operatore EDG
+    id: 'auth.module-reminders',
+    name: 'Promemoria scadenze moduli',
+    service: 'auth-service',
+    schedule: 'ogni giorno alle 09:00 (MODULI_PROMEMORIA_ORA)',
+    everyMs: 24 * HOUR_MS,
+    graceMs: HOUR_MS,
+  },
+  {
     id: 'vigilo.ricalcolo',
     name: 'Vigilo: ricalcolo notturno delle scadenze',
     service: 'vigilo-service',

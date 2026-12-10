@@ -17,6 +17,7 @@ import { ModuleService } from './ModuleService';
 import { addDays, dataPurgeDate, hasActivationEnded, isActivationInForce } from './moduleRules';
 import { logger } from '../../../services/logger';
 import { CUSTOMER_MODULE_STATUS, GRANTING_STATUSES, type ActivationStatus } from '../types/module.types';
+import { rigaSituazione, type RigaSituazione } from '../utils/situazioneModuli';
 
 export interface ActivationInput {
   module?: string;
@@ -40,7 +41,9 @@ export class ModuleActivationService {
     private moduleModel: any,
     private tenantModuleModel: any,
     private tenantModel: any,
-    private moduleService: ModuleService
+    private moduleService: ModuleService,
+    /** Promemoria delle scadenze (situazione del modulo); assente = elenco vuoto */
+    private reminderModel: any = null
   ) {}
 
   /**
@@ -161,6 +164,34 @@ export class ModuleActivationService {
     const lostModules = modulesBefore.filter(m => m !== key && !modulesAfter.includes(m));
 
     return { before, after: record, lostModules };
+  }
+
+  /**
+   * La situazione di un modulo presso i clienti: tutte le sue attivazioni, con
+   * il tipo (prova, abbonamento, senza scadenza, sospeso, scaduto) e i giorni
+   * rimasti; dalla scadenza più vicina. Il tenant di sistema non ha attivazioni.
+   */
+  async situazione(key: string, now: Date = new Date()): Promise<{ modulo: { key: string; name: string; trialDays: number }; righe: RigaSituazione[] }> {
+    const catalog = await this.findModule(key);
+    const attivazioni = await this.tenantModuleModel.findAll({
+      where: { module: key },
+      include: [
+        { model: this.tenantModel, as: 'tenant', attributes: ['id', 'name', 'clienteUuid', 'isActive', 'isDemo'] },
+        ...(this.reminderModel ? [{ model: this.reminderModel, as: 'promemoria', required: false }] : []),
+      ],
+    });
+    const righe = attivazioni.map((a: any) => rigaSituazione(a, now));
+    // prima chi ha una scadenza, dalla più vicina; poi gli altri per nome
+    righe.sort((x: RigaSituazione, y: RigaSituazione) =>
+      x.giorniRimasti !== null && y.giorniRimasti !== null
+        ? x.giorniRimasti - y.giorniRimasti
+        : x.giorniRimasti !== null
+          ? -1
+          : y.giorniRimasti !== null
+            ? 1
+            : x.tenant.name.localeCompare(y.tenant.name, 'it')
+    );
+    return { modulo: { key: catalog.key, name: catalog.name, trialDays: catalog.trialDays }, righe };
   }
 
   /**

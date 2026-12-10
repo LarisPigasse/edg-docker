@@ -19,5 +19,8 @@ export { createModuleModel } from './Module';
 // Accesso assistito (ADR085)
 export { createAssistedSessionModel } from './AssistedSession';
 
+// Promemoria delle scadenze dei moduli (2026-12-10)
+export { createModuleReminderModel } from './ModuleReminder';
+
 // Associazioni
 export { setupAuthAssociations } from './associations';
